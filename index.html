@@ -1326,7 +1326,7 @@
   <div class="grain-overlay"></div>
 
   <!-- ===== DECK TRÌNH CHIẾU 13 CẢNH ===== -->
-  <main id="deck">
+  <main id="deck" tabindex="-1" style="outline:none;">
 
     <!-- CẢNH 01: BÌA -->
     <section class="scene bg-crimson active" data-scene="0" data-label="01. Vẻ đẹp Việt Nam">
@@ -1796,7 +1796,7 @@
         'mon-pho': 'https://images.pexels.com/photos/2133989/pexels-photo-2133989.jpeg',
         'mon-bun-cha': 'https://images.unsplash.com/photo-1742893368398-128bded9c656?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
         'mon-banh-mi': 'https://images.pexels.com/photos/40915795/pexels-photo-40915795.jpeg?cs=srgb&dl=pexels-henny-wiyanti-2157442242-40915795.jpg&fm=jpg',
-        'mon-com-tam': 'https://s3-hcmc02.higiocloud.vn/chinsu/com_tam_4418e36922.jpg',
+        'mon-com-tam': 'https://static.vecteezy.com/system/resources/previews/070/444/471/non_2x/delicious-com-tam-vietnamese-broken-rice-with-grilled-pork-chop-and-fried-egg-photo.jpg',
         'mon-goi-cuon': 'https://images.pexels.com/photos/6646031/pexels-photo-6646031.jpeg?cs=tinysrgb&dpr=1&w=500',
         'mon-ca-phe-trung': 'https://images.pexels.com/photos/29807808/pexels-photo-29807808.jpeg?cs=srgb&dl=pexels-vo-van-ti-n-2037497312-29807808.jpg&fm=jpg',
         'pho-den-long': 'https://images.pexels.com/photos/28146565/pexels-photo-28146565/free-photo-of-hoi-an-at-night.jpeg',
@@ -1804,6 +1804,10 @@
         'ha-long': 'https://images.pexels.com/photos/30280835/pexels-photo-30280835.jpeg?cs=srgb&dl=pexels-federico-p-2148589320-30280835.jpg&fm=jpg',
         'sa-pa': 'https://images.pexels.com/photos/31670385/pexels-photo-31670385/free-photo-of-stunning-rice-terraces-in-northern-vietnam.jpeg',
         'cau-vang': 'https://images.pexels.com/photos/5037910/pexels-photo-5037910.jpeg'
+      };
+
+      const IMAGE_FALLBACKS = {
+        'mon-com-tam': 'https://upload.wikimedia.org/wikipedia/commons/8/81/C%C6%A1m_t%E1%BA%A5m_s%C6%B0%E1%BB%9Dn_b%C3%AC_ch%E1%BA%A3.jpg'
       };
 
       const TOTAL_STEPS = 13;
@@ -1919,11 +1923,18 @@
       // Apply IMAGE_ASSETS to any slot element
       function applySlotImage(slotEl, slotKey) {
         const src = IMAGE_ASSETS[slotKey];
+        const fallback = IMAGE_FALLBACKS[slotKey];
         const img = slotEl.querySelector('img');
         if (src && img) {
           img.referrerPolicy = 'no-referrer';
+          img.dataset.triedFallback = '';
           img.onerror = () => {
-            slotEl.classList.remove('has-image');
+            if (fallback && !img.dataset.triedFallback) {
+              img.dataset.triedFallback = '1';
+              img.src = fallback;
+            } else {
+              slotEl.classList.remove('has-image');
+            }
           };
           img.src = src;
           slotEl.classList.add('has-image');
@@ -2174,7 +2185,16 @@
           im.src = thumbUrl;
           im.alt = dish.name;
           im.referrerPolicy = 'no-referrer';
-          im.onerror = () => { im.remove(); btn.textContent = dish.short; };
+          im.onerror = () => {
+            const fb = IMAGE_FALLBACKS[dish.id];
+            if (fb && !im.dataset.triedFallback) {
+              im.dataset.triedFallback = '1';
+              im.src = fb;
+            } else {
+              im.remove();
+              btn.textContent = dish.short;
+            }
+          };
           btn.appendChild(im);
         } else {
           btn.textContent = dish.short;
@@ -2327,7 +2347,7 @@
         else goToStep(currentStep - 1);
       }, { passive: true });
 
-      window.addEventListener('keydown', (e) => {
+      document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (isLightboxOpen) closeLightbox();
           else if (isDestModalOpen) closeDestModal();
@@ -2353,11 +2373,13 @@
           e.preventDefault();
           goToStep(TOTAL_STEPS - 1);
         }
-      });
+      }, true);
 
       // Init
       hydrateAllSlots();
       animateSceneEntrance(0);
+      const deckEl = document.getElementById('deck');
+      if (deckEl) deckEl.focus({ preventScroll: true });
     })();
   </script>
 </body>
