@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vẻ đẹp của Việt Nam — Trình chiếu tương tác</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --red-main: #8E0F1E;
+      --red-deep: #5E0A14;
+      --lacquer: #1A0E0A;
+      --lacquer-warm: #2A1610;
+      --gold: #E6C27A;
+      --gold-light: #F8E3B4;
+      --gold-dark: #B5893D;
+      --cream: #F6EAD3;
+      --cream-muted: rgba(246, 234, 211, 0.78);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--lacquer);
+      color: var(--cream);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Deck viewport */
+    #deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+      padding: clamp(24px, 4vw, 64px) clamp(28px, 6vw, 96px);
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* Backgrounds */
+    .bg-crimson {
+      background: radial-gradient(ellipse at 50% 35%, #A61526 0%, var(--red-main) 48%, var(--red-deep) 100%);
+    }
+
+    .bg-lacquer {
+      background: radial-gradient(ellipse at 65% 45%, #301A13 0%, var(--lacquer) 72%, #110806 100%);
+    }
+
+    /* Subtle grain overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.04;
+      background-image: radial-gradient(rgba(246, 234, 211, 0.9) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Decorative SVG frames */
+    .wave-bottom {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 36px;
+      color: rgba(230, 194, 122, 0.35);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .corner-svg {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      color: rgba(230, 194, 122, 0.32);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .corner-tl { top: 20px; left: 20px; }
+    .corner-tr { top: 20px; right: 20px; transform: scaleX(-1); }
+    .corner-bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+    .corner-br { bottom: 20px; right: 20px; transform: scale(-1); }
+
+    /* Typography */
+    .gold-gradient-text {
+      background: linear-gradient(180deg, #FFF3D1 0%, var(--gold-light) 32%, var(--gold) 68%, var(--gold-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(26, 14, 10, 0.45));
+    }
+
+    .scene-eyebrow {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      color: var(--gold-light);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .scene-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+      line-height: 1.12;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .scene-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .scene-desc {
+      font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+      line-height: 1.72;
+      color: var(--cream-muted);
+      font-weight: 300;
+      max-width: 48ch;
+    }
+
+    /* Tag pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      background: rgba(26, 14, 10, 0.28);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Circular seal stamp */
+    .seal-badge {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F7DFA9, #D7A857);
+      color: var(--red-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      padding: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 3px rgba(142, 15, 30, 0.25);
+      z-index: 6;
+    }
+
+    /* Polaroid frame */
+    .polaroid {
+      background: #FAF3E3;
+      padding: 12px 12px 38px;
+      border-radius: 4px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.25);
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-caption {
+      position: absolute;
+      bottom: 9px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.84rem;
+      color: #4A2E20;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Placeholder Image System (ready for Step 3 Base64 WebP injection) */
+    .img-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 14px;
+      background: linear-gradient(135deg, #3A1916 0%, #56201D 52%, #2B130F 100%);
+      border: 1px dashed rgba(230, 194, 122, 0.5);
+      color: var(--gold-light);
+    }
+
+    .img-slot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 25%, rgba(230, 194, 122, 0.16), transparent 60%);
+      pointer-events: none;
+    }
+
+    .img-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: none;
+    }
+
+    .img-slot.has-image {
+      border: none;
+      padding: 0;
+    }
+
+    .img-slot.has-image img {
+      display: block;
+    }
+
+    .img-slot.has-image .slot-meta {
+      display: none;
+    }
+
+    .slot-meta {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .slot-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      background: rgba(26, 14, 10, 0.65);
+      border: 1px solid rgba(230, 194, 122, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .slot-ratio {
+      font-size: 0.7rem;
+      color: rgba(246, 234, 211, 0.72);
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== SCENE 1: HERO ===== */
+    .s1-clouds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .cloud-layer {
+      position: absolute;
+      color: rgba(246, 234, 211, 0.14);
+      will-change: transform;
+    }
+
+    .cloud-1 { top: 8%; left: -4%; width: 340px; opacity: 0.9; }
+    .cloud-2 { top: 14%; right: -3%; width: 380px; opacity: 0.75; }
+    .cloud-3 { bottom: 16%; left: 6%; width: 260px; opacity: 0.55; }
+    .cloud-4 { bottom: 20%; right: 8%; width: 290px; opacity: 0.65; }
+
+    .s1-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .s1-title-mask {
+      overflow: hidden;
+      padding: 4px 8px;
+    }
+
+    .s1-hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.1rem, 8.6vw, 7.2rem);
+      line-height: 0.98;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .s1-polaroid-wrap {
+      position: relative;
+      margin-top: clamp(16px, 2.5vh, 28px);
+      width: clamp(270px, 34vw, 410px);
+    }
+
+    .s1-polaroid {
+      transform: rotate(-1.5deg);
+    }
+
+    .s1-polaroid .img-slot {
+      aspect-ratio: 16 / 10;
+    }
+
+    .s1-polaroid-wrap .seal-badge {
+      right: -28px;
+      bottom: -16px;
+      transform: rotate(8deg);
+    }
+
+    .s1-hint {
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: rgba(246, 234, 211, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .s1-hint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    /* ===== SCENE 2: ARCHITECTURE ===== */
+    .split-grid {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: clamp(28px, 5vw, 72px);
+      align-items: center;
+    }
+
+    .s2-frame-wrap {
+      position: relative;
+      justify-self: center;
+      width: clamp(240px, 27vw, 340px);
+    }
+
+    .s2-frame-wrap .polaroid {
+      transform: rotate(2deg);
+    }
+
+    .s2-frame-wrap .img-slot {
+      aspect-ratio: 3 / 4;
+    }
+
+    .s2-frame-wrap .seal-badge {
+      left: -34px;
+      bottom: 42px;
+      transform: rotate(-10deg);
+    }
+
+    /* ===== SCENE 3: CULTURE + LIGHTBOX ===== */
+    .s3-grid {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1140px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(28px, 5vw, 72px);
+      align-items: center;
+    }
+
+    .polaroid-stack {
+      position: relative;
+      height: clamp(340px, 56vh, 460px);
+      width: 100%;
+      max-width: 470px;
+      justify-self: center;
+    }
+
+    .stack-card {
+      position: absolute;
+      width: 68%;
+      cursor: pointer;
+    }
+
+    .stack-card .img-slot {
+      aspect-ratio: 4 / 3;
+    }
+
+    .stack-card-1 {
+      top: 4%;
+      left: 2%;
+      transform: rotate(-5deg);
+      z-index: 2;
+    }
+
+    .stack-card-2 {
+      bottom: 4%;
+      right: 2%;
+      transform: rotate(4deg);
+      z-index: 3;
+    }
+
+    .stack-card:hover {
+      z-index: 6;
+      transform: scale(1.04) rotate(0deg);
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    .stack-zoom-tag {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(26, 14, 10, 0.72);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      pointer-events: none;
+    }
+
+    .s3-branch {
+      position: absolute;
+      right: 48px;
+      bottom: 36px;
+      width: 180px;
+      height: 180px;
+      color: rgba(230, 194, 122, 0.34);
+      pointer-events: none;
+    }
+
+    .interactive-hint {
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== SCENE 4: PEOPLE (2-LAYER PARALLAX) ===== */
+    .s4-bg-layer {
+      position: absolute;
+      inset: -4%;
+      z-index: 1;
+      will-change: transform;
+    }
+
+    .s4-bg-layer .img-slot {
+      border: none;
+      background: linear-gradient(135deg, #271710 0%, #3F2418 50%, #1B100B 100%);
+    }
+
+    .s4-bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(26, 14, 10, 0.32) 0%, rgba(26, 14, 10, 0.72) 48%, rgba(26, 14, 10, 0.88) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .s4-inner {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .s4-cutout-wrap {
+      position: relative;
+      align-self: end;
+      height: min(82vh, 620px);
+      width: min(390px, 42vw);
+      justify-self: center;
+      will-change: transform;
+    }
+
+    .s4-cutout-slot {
+      width: 100%;
+      height: 100%;
+      border-radius: 210px 210px 0 0;
+      background: linear-gradient(180deg, rgba(230, 194, 122, 0.16) 0%, rgba(142, 15, 30, 0.36) 100%);
+      border: 1.5px dashed rgba(230, 194, 122, 0.65);
+      border-bottom: none;
+      backdrop-filter: blur(3px);
+    }
+
+    .s4-cutout-slot.has-image {
+      background: var(--lacquer);
+      border-radius: 210px 210px 0 0;
+      border: 2px solid rgba(230, 194, 122, 0.55);
+      border-bottom: none;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      backdrop-filter: none;
+    }
+
+    .s4-cutout-slot.has-image img {
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .s4-cutout-wrap .seal-badge {
+      top: 20%;
+      right: -18px;
+      transform: rotate(10deg);
+    }
+
+    /* ===== SCENE 5: CUISINE CAROUSEL ===== */
+    .s5-grid {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1140px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: clamp(24px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .dish-info-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(230, 194, 122, 0.28);
+      min-height: 104px;
+    }
+
+    .dish-name {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.45rem, 2.4vw, 2rem);
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .dish-desc {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--cream-muted);
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 194, 122, 0.55);
+      background: rgba(26, 14, 10, 0.35);
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .circle-btn:hover {
+      background: var(--gold);
+      color: var(--red-deep);
+      transform: scale(1.06);
+    }
+
+    .dish-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .dish-ring {
+      position: relative;
+      width: clamp(240px, 30vw, 355px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 14px;
+      border: 1.5px solid rgba(230, 194, 122, 0.55);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45), 0 0 0 10px rgba(230, 194, 122, 0.08);
+    }
+
+    .dish-ring .img-slot {
+      border-radius: 50%;
+    }
+
+    .dish-ring .seal-badge {
+      left: -18px;
+      bottom: 24px;
+      width: 68px;
+      height: 68px;
+      font-size: 0.75rem;
+    }
+
+    .dish-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .dish-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid rgba(230, 194, 122, 0.38);
+      background: rgba(26, 14, 10, 0.45);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dish-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dish-thumb.active {
+      border-color: var(--gold-light);
+      transform: scale(1.14);
+      box-shadow: 0 0 16px rgba(230, 194, 122, 0.55);
+      background: var(--gold);
+      color: var(--red-deep);
+    }
+
+    .s5-utensils {
+      position: absolute;
+      right: 52px;
+      top: 40px;
+      width: 72px;
+      height: 72px;
+      color: rgba(230, 194, 122, 0.32);
+      pointer-events: none;
+    }
+
+    /* ===== SCENE 6: POPULATION COUNTER ===== */
+    .fullbleed-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .fullbleed-bg .img-slot {
+      border: none;
+      background: linear-gradient(135deg, #21120E 0%, #3E1D15 55%, #160A08 100%);
+    }
+
+    .fullbleed-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(16, 8, 6, 0.86) 0%, rgba(16, 8, 6, 0.58) 52%, rgba(16, 8, 6, 0.28) 100%);
+      z-index: 2;
+    }
+
+    .s6-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    .counter-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      line-height: 1.06;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .counter-headline span {
+      color: var(--gold-light);
+    }
+
+    /* ===== SCENE 7 (+ 8, 9 MODAL): STRING LIGHTS TRAVEL ===== */
+    .s7-layout {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .string-stage {
+      position: relative;
+      padding: 44px 8px 54px;
+    }
+
+    .string-wire-svg {
+      position: absolute;
+      top: 0;
+      left: -2%;
+      width: 104%;
+      height: 110px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .flight-path-svg {
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hanging-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(14px, 2vw, 26px);
+      position: relative;
+      z-index: 5;
+      margin-top: 12px;
+    }
+
+    .hang-card {
+      cursor: pointer;
+      transform-origin: top center;
+      animation: gentleSwing 5.5s ease-in-out infinite;
+    }
+
+    .hang-card:nth-child(2) {
+      margin-top: 22px;
+      animation-delay: -1.6s;
+    }
+
+    .hang-card:nth-child(3) {
+      margin-top: 6px;
+      animation-delay: -3.2s;
+    }
+
+    @keyframes gentleSwing {
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+
+    .hang-card:hover {
+      animation-play-state: paused;
+      transform: translateY(-8px) scale(1.04) !important;
+    }
+
+    .hang-card .img-slot {
+      aspect-ratio: 4 / 3;
+    }
+
+    .hang-pin {
+      width: 12px;
+      height: 22px;
+      background: linear-gradient(180deg, #F5DC9B, #B8873B);
+      border-radius: 3px;
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+    }
+
+    /* ===== SCENE 10: GOLDEN BRIDGE ===== */
+    .s10-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 8, 6, 0.16) 0%, rgba(16, 8, 6, 0.35) 55%, rgba(16, 8, 6, 0.85) 100%);
+      z-index: 2;
+    }
+
+    .s10-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1140px;
+      align-self: flex-end;
+      padding-bottom: clamp(20px, 5vh, 52px);
+    }
+
+    /* ===== SCENE 11: SVG LINEART PAVILION ===== */
+    .s11-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 760px;
+    }
+
+    .pavilion-box {
+      width: min(460px, 82vw);
+      height: min(260px, 38vh);
+      margin-top: 24px;
+      color: var(--gold);
+    }
+
+    .pavilion-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ===== SCENE 12: COLLAGE ===== */
+    .s12-stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1140px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s12-center {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    .collage-item {
+      position: absolute;
+      width: clamp(140px, 16vw, 205px);
+      padding: 8px 8px 28px;
+      z-index: 3;
+      transition: transform 0.35s ease, z-index 0.1s;
+    }
+
+    .collage-item .img-slot {
+      aspect-ratio: 4 / 3;
+    }
+
+    .collage-item .polaroid-caption {
+      font-size: 0.72rem;
+      bottom: 7px;
+    }
+
+    .collage-item:hover {
+      z-index: 9;
+      transform: scale(1.1) rotate(0deg) !important;
+    }
+
+    .col-1 { top: 8%; left: 3%; transform: rotate(-6deg); }
+    .col-2 { top: 4%; left: 38%; transform: rotate(3deg); }
+    .col-3 { top: 8%; right: 4%; transform: rotate(5deg); }
+    .col-4 { bottom: 10%; left: 7%; transform: rotate(4deg); }
+    .col-5 { bottom: 6%; left: 41%; transform: rotate(-3deg); }
+    .col-6 { bottom: 10%; right: 6%; transform: rotate(-5deg); }
+
+    /* ===== SCENE 13: FINALE ===== */
+    .s13-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .flag-stage {
+      width: clamp(220px, 28vw, 320px);
+      aspect-ratio: 3 / 2;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.45));
+      animation: flagWave 3.6s ease-in-out infinite;
+      transform-origin: left center;
+    }
+
+    @keyframes flagWave {
+      0%, 100% { transform: perspective(600px) rotateY(-4deg) skewY(0.5deg); }
+      50% { transform: perspective(600px) rotateY(7deg) skewY(-1deg); }
+    }
+
+    .seal-side {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(230, 194, 122, 0.45);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.15rem;
+      opacity: 0.72;
+    }
+
+    .seal-left { left: clamp(24px, 7vw, 96px); }
+    .seal-right { right: clamp(56px, 8vw, 112px); }
+
+    .restart-btn {
+      margin-top: 6px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: rgba(26, 14, 10, 0.35);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.28s ease;
+    }
+
+    .restart-btn:hover {
+      background: var(--gold);
+      color: var(--red-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== GLOBAL NAVIGATION HUD ===== */
+    .scene-counter {
+      position: fixed;
+      left: 28px;
+      bottom: 24px;
+      z-index: 60;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      letter-spacing: 0.14em;
+      color: rgba(246, 234, 211, 0.82);
+      background: rgba(26, 14, 10, 0.45);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 194, 122, 0.25);
+      backdrop-filter: blur(6px);
+    }
+
+    .dot-nav {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .dot-btn {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(230, 194, 122, 0.55);
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.28s ease;
+      padding: 0;
+    }
+
+    .dot-btn:hover {
+      background: rgba(230, 194, 122, 0.55);
+      transform: scale(1.25);
+    }
+
+    .dot-btn.active {
+      height: 22px;
+      background: var(--gold);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 12px rgba(230, 194, 122, 0.65);
+    }
+
+    .dot-btn::before {
+      content: attr(data-label);
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      background: rgba(26, 14, 10, 0.88);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(230, 194, 122, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .dot-btn:hover::before {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* ===== LIGHTBOX (SCENE 3) ===== */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(14, 7, 5, 0.84);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .overlay-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-card {
+      position: relative;
+      width: min(760px, 90vw);
+      background: #FAF3E3;
+      padding: 16px 16px 48px;
+      border-radius: 6px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      transform: scale(0.94);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay-modal.open .lightbox-card {
+      transform: scale(1);
+    }
+
+    .lightbox-card .img-slot {
+      aspect-ratio: 16 / 10;
+    }
+
+    .modal-close-btn {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 194, 122, 0.55);
+      background: rgba(26, 14, 10, 0.75);
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--gold);
+      color: var(--red-deep);
+    }
+
+    /* ===== DESTINATION MODAL (SCENES 8 & 9) ===== */
+    .dest-card {
+      position: relative;
+      width: min(860px, 92vw);
+      background: rgba(38, 22, 16, 0.92);
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      border-radius: 16px;
+      padding: clamp(20px, 3vw, 34px);
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: clamp(20px, 3vw, 36px);
+      align-items: center;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72);
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay-modal.open .dest-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .dest-card .polaroid .img-slot {
+      aspect-ratio: 4 / 3;
+    }
+
+    .dest-region {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .dest-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .dest-fact-box {
+      margin-top: 18px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: rgba(230, 194, 122, 0.09);
+      border-left: 3px solid var(--gold);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--cream);
+    }
+
+    .dest-fact-box strong {
+      display: block;
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .dest-nav-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .dest-step-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: var(--gold-light);
+      letter-spacing: 0.1em;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .split-grid, .s3-grid, .s4-inner, .s5-grid, .s7-layout, .dest-card {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .s4-cutout-wrap {
+        height: 36vh;
+        width: 240px;
+      }
+      .polaroid-stack {
+        height: 250px;
+      }
+      .collage-item {
+        width: 118px;
+      }
+      .seal-side {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== KHO HỌA TIẾT SVG (<symbol>) TÁI SỬ DỤNG ===== -->
+  <svg style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="sym-cloud-hue" viewBox="0 0 240 90">
+        <path fill="currentColor" d="M26,74 C10,74 4,62 12,51 C18,43 32,42 42,46 C44,28 62,18 82,24 C95,8 126,6 142,22 C158,14 182,22 186,40 C204,36 226,44 228,60 C230,70 220,76 206,76 L26,74 Z"/>
+      </symbol>
+
+      <symbol id="sym-wave-border" viewBox="0 0 1200 36" preserveAspectRatio="none">
+        <path fill="none" stroke="currentColor" stroke-width="1.6"
+          d="M0,18 Q25,4 50,18 T100,18 T150,18 T200,18 T250,18 T300,18 T350,18 T400,18 T450,18 T500,18 T550,18 T600,18 T650,18 T700,18 T750,18 T800,18 T850,18 T900,18 T950,18 T1000,18 T1050,18 T1100,18 T1150,18 T1200,18"/>
+        <path fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.55"
+          d="M0,26 Q25,14 50,26 T100,26 T150,26 T200,26 T250,26 T300,26 T350,26 T400,26 T450,26 T500,26 T550,26 T600,26 T650,26 T700,26 T750,26 T800,26 T850,26 T900,26 T950,26 T1000,26 T1050,26 T1100,26 T1150,26 T1200,26"/>
+      </symbol>
+
+      <symbol id="sym-corner-carve" viewBox="0 0 90 90">
+        <path fill="none" stroke="currentColor" stroke-width="1.6" d="M6,84 L6,6 L84,6"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.2" d="M14,68 L14,14 L68,14"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.2" d="M14,34 C24,34 34,24 34,14"/>
+        <circle cx="22" cy="22" r="3" fill="currentColor"/>
+      </symbol>
+
+      <symbol id="sym-lotus" viewBox="0 0 120 80">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M60,12 C48,30 48,54 60,68 C72,54 72,30 60,12 Z"/>
+          <path d="M60,68 C42,58 32,40 34,24 C46,32 54,48 60,68 Z"/>
+          <path d="M60,68 C78,58 88,40 86,24 C74,32 66,48 60,68 Z"/>
+          <path d="M60,68 C34,66 18,52 14,38 C28,42 44,54 60,68 Z"/>
+          <path d="M60,68 C86,66 102,52 106,38 C92,42 76,54 60,68 Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="sym-branch-blossom" viewBox="0 0 180 180">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M20,165 C55,130 92,102 156,36"/>
+          <path d="M74,116 C64,92 60,72 68,54"/>
+          <path d="M108,82 C126,84 142,92 154,104"/>
+          <circle cx="68" cy="50" r="7"/>
+          <circle cx="156" cy="34" r="8"/>
+          <circle cx="154" cy="106" r="6"/>
+          <circle cx="118" cy="64" r="5"/>
+          <circle cx="88" cy="96" r="5"/>
+        </g>
+      </symbol>
+
+      <symbol id="sym-chopsticks-spoon" viewBox="0 0 90 90">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="16" y1="74" x2="72" y2="14"/>
+          <line x1="28" y1="78" x2="78" y2="24"/>
+          <ellipse cx="26" cy="24" rx="8" ry="12" transform="rotate(-35 26 24)"/>
+          <line x1="33" y1="33" x2="68" y2="74"/>
+        </g>
+      </symbol>
+
+      <symbol id="sym-paper-plane" viewBox="0 0 64 64">
+        <path fill="#FAF3E3" d="M6,30 L58,10 L42,54 L28,38 L6,30 Z"/>
+        <path fill="#E6C27A" d="M58,10 L28,38 L31,49 L42,54 L58,10 Z"/>
+      </symbol>
+
+      <symbol id="sym-pavilion-lineart" viewBox="0 0 460 240">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Upper roof -->
+          <path class="draw-path" d="M135,88 Q185,68 230,34 Q275,68 325,88 Q230,78 135,88 Z"/>
+          <path class="draw-path" d="M122,84 Q130,90 138,88"/>
+          <path class="draw-path" d="M338,84 Q330,90 322,88"/>
+          <!-- Lower sweeping roof -->
+          <path class="draw-path" d="M72,142 Q150,118 230,94 Q310,118 388,142 Q230,130 72,142 Z"/>
+          <path class="draw-path" d="M56,136 Q66,144 76,142"/>
+          <path class="draw-path" d="M404,136 Q394,144 384,142"/>
+          <!-- Columns -->
+          <path class="draw-path" d="M126,140 L126,204"/>
+          <path class="draw-path" d="M180,136 L180,204"/>
+          <path class="draw-path" d="M280,136 L280,204"/>
+          <path class="draw-path" d="M334,140 L334,204"/>
+          <!-- Central arch & base -->
+          <path class="draw-path" d="M204,204 L204,164 Q230,148 256,164 L256,204"/>
+          <path class="draw-path" d="M84,204 L376,204"/>
+          <path class="draw-path" d="M62,216 L398,216"/>
+        </g>
+      </symbol>
+
+      <symbol id="sym-vn-flag" viewBox="0 0 300 200">
+        <rect width="300" height="200" rx="6" fill="#DA251D"/>
+        <polygon fill="#FFCD00" points="150,42 164,86 210,86 173,113 187,157 150,130 113,157 127,113 90,86 136,86"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="grain-overlay"></div>
+
+  <!-- ===== DECK TRÌNH CHIẾU 13 CẢNH ===== -->
+  <main id="deck">
+
+    <!-- CẢNH 01: BÌA -->
+    <section class="scene bg-crimson active" data-scene="0" data-label="01. Vẻ đẹp Việt Nam">
+      <div class="s1-clouds">
+        <svg class="cloud-layer cloud-1" data-depth="18"><use href="#sym-cloud-hue"/></svg>
+        <svg class="cloud-layer cloud-2" data-depth="-22"><use href="#sym-cloud-hue"/></svg>
+        <svg class="cloud-layer cloud-3" data-depth="12"><use href="#sym-cloud-hue"/></svg>
+        <svg class="cloud-layer cloud-4" data-depth="-14"><use href="#sym-cloud-hue"/></svg>
+      </div>
+      <div class="s1-inner">
+        <div class="scene-eyebrow s1-anim">Vẻ đẹp của...</div>
+        <div class="s1-title-mask">
+          <h1 class="s1-hero-title gold-gradient-text s1-reveal">VIỆT NAM</h1>
+        </div>
+        <div class="s1-polaroid-wrap s1-anim">
+          <div class="polaroid s1-polaroid">
+            <div class="img-slot" data-slot="dai-noi-hue">
+              <img src="" alt="Đại Nội Huế">
+              <div class="slot-meta">
+                <span class="slot-id">dai-noi-hue</span>
+                <span class="slot-ratio">16:10 · Ảnh ngang</span>
+              </div>
+            </div>
+            <div class="polaroid-caption">Đại Nội Huế, mái ngói rêu phong</div>
+          </div>
+          <div class="seal-badge">Cố đô<br>Huế</div>
+        </div>
+        <div class="s1-hint s1-anim">
+          <span class="s1-hint-dot"></span>
+          <span>Cuộn chuột, nhấn phím mũi tên hoặc chấm bên phải để khám phá</span>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 02: KIẾN TRÚC -->
+    <section class="scene bg-crimson" data-scene="1" data-label="02. Nếp nhà mái cong">
+      <svg class="corner-svg corner-tl"><use href="#sym-corner-carve"/></svg>
+      <svg class="corner-svg corner-br"><use href="#sym-corner-carve"/></svg>
+      <div class="split-grid">
+        <div class="s2-text">
+          <h2 class="scene-title">Nếp nhà<br><em>mái cong</em></h2>
+          <p class="scene-desc">
+            Gỗ lim chạm rồng phượng, ngói âm dương xếp lớp, hiên nhà mở ra sân gạch.
+            Kiến trúc Việt thở cùng khí hậu và kể chuyện bằng từng nét chạm.
+          </p>
+          <div class="pill-row">
+            <span class="pill">Đình làng</span>
+            <span class="pill">Mái ngói</span>
+            <span class="pill">Chạm khắc</span>
+            <span class="pill">Phố cổ</span>
+          </div>
+        </div>
+        <div class="s2-frame-wrap">
+          <div class="polaroid">
+            <div class="img-slot" data-slot="cua-go-cham-khac">
+              <img src="" alt="Cánh cửa gỗ chạm khắc">
+              <div class="slot-meta">
+                <span class="slot-id">cua-go-cham-khac</span>
+                <span class="slot-ratio">3:4 · Ảnh dọc</span>
+              </div>
+            </div>
+            <div class="polaroid-caption">Cánh cửa gỗ chạm khắc</div>
+          </div>
+          <div class="seal-badge">Gỗ &amp;<br>ngói</div>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 03: VĂN HÓA + LIGHTBOX -->
+    <section class="scene bg-lacquer" data-scene="2" data-label="03. Hồn văn hóa Việt">
+      <svg class="corner-svg corner-tl"><use href="#sym-corner-carve"/></svg>
+      <svg class="s3-branch"><use href="#sym-branch-blossom"/></svg>
+      <div class="s3-grid">
+        <div class="polaroid-stack">
+          <div class="polaroid stack-card stack-card-1" data-lightbox-idx="0" role="button" tabindex="0" aria-label="Phóng to ảnh Hội làng đầu xuân">
+            <div class="img-slot" data-slot="le-hoi">
+              <img src="" alt="Hội làng đầu xuân">
+              <div class="slot-meta">
+                <span class="slot-id">le-hoi</span>
+                <span class="slot-ratio">4:3 · Ảnh lễ hội</span>
+              </div>
+            </div>
+            <span class="stack-zoom-tag">Phóng to</span>
+            <div class="polaroid-caption">Hội làng đầu xuân</div>
+          </div>
+
+          <div class="polaroid stack-card stack-card-2" data-lightbox-idx="1" role="button" tabindex="0" aria-label="Phóng to ảnh Tà áo dài bên hiên nhà">
+            <div class="img-slot" data-slot="ao-dai">
+              <img src="" alt="Tà áo dài bên hiên nhà">
+              <div class="slot-meta">
+                <span class="slot-id">ao-dai</span>
+                <span class="slot-ratio">4:3 · Ảnh áo dài</span>
+              </div>
+            </div>
+            <span class="stack-zoom-tag">Phóng to</span>
+            <div class="polaroid-caption">Tà áo dài bên hiên nhà</div>
+          </div>
+        </div>
+
+        <div class="s3-text">
+          <h2 class="scene-title">Hồn<br><em>văn hóa Việt</em></h2>
+          <p class="scene-desc">
+            Tiếng đàn bầu, tà áo dài, nhịp trống hội làng: những điều mong manh mà bền bỉ,
+            trao tay từ đời này sang đời khác.
+          </p>
+          <div class="interactive-hint">
+            <span>✦</span>
+            <span>Nhấn trực tiếp vào từng khung ảnh để mở Lightbox</span>
+          </div>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 04: CON NGƯỜI (PARALLAX 2 LỚP) -->
+    <section class="scene bg-lacquer" data-scene="3" data-label="04. Con người Việt Nam">
+      <div class="s4-bg-layer" data-parallax-bg>
+        <div class="img-slot" data-slot="cho-que">
+          <img src="" alt="Chợ quê Việt Nam">
+          <div class="slot-meta">
+            <span class="slot-id">cho-que</span>
+            <span class="slot-ratio">16:9 · Ảnh nền chợ quê</span>
+          </div>
+        </div>
+      </div>
+      <div class="s4-bg-scrim"></div>
+      <div class="s4-inner">
+        <div class="s4-cutout-wrap" data-parallax-fg>
+          <div class="img-slot s4-cutout-slot" data-slot="nguoi-cat-nen.png">
+            <img src="" alt="Chân dung người Việt tách nền">
+            <div class="slot-meta">
+              <span class="slot-id">nguoi-cat-nen.png</span>
+              <span class="slot-ratio">PNG tách nền · 3:4</span>
+            </div>
+          </div>
+          <div class="seal-badge">Nụ cười<br>Việt</div>
+        </div>
+        <div class="s4-text">
+          <div class="scene-eyebrow">Con người</div>
+          <h2 class="scene-title gold-gradient-text" style="letter-spacing:0.06em;">VIỆT NAM</h2>
+          <p class="scene-desc">
+            Người Việt đón khách bằng nụ cười và chén trà nóng. Tay nhanh, lòng rộng,
+            họ giữ nhịp chợ quê từ lúc trời còn sương.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CẢNH 05: ẨM THỰC CAROUSEL -->
+    <section class="scene bg-crimson" data-scene="4" data-label="05. Vị quê trên đĩa">
+      <svg class="s5-utensils"><use href="#sym-chopsticks-spoon"/></svg>
+      <div class="s5-grid">
+        <div>
+          <h2 class="scene-title">Vị quê<br><em>trên đĩa</em></h2>
+          <p class="scene-desc">
+            Mỗi món là một vùng đất: nước phở thơm khói sớm, bún chả ấm than hồng,
+            cà phê trứng ngọt như tiếng Hà Nội.
+          </p>
+          <div class="dish-info-box" id="dishInfoBox">
+            <div class="dish-name" id="dishName">Phở</div>
+            <div class="dish-desc" id="dishDesc">Nước dùng ninh xương suốt đêm, thơm hồi, quế và gừng nướng.</div>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" class="circle-btn" id="dishPrev" aria-label="Món trước">&#8592;</button>
+            <button type="button" class="circle-btn" id="dishNext" aria-label="Món tiếp theo">&#8594;</button>
+          </div>
+        </div>
+
+        <div class="dish-stage">
+          <div class="dish-ring" id="dishRing">
+            <div class="img-slot" id="dishMainSlot" data-slot="mon-pho">
+              <img src="" alt="Món ăn Việt Nam">
+              <div class="slot-meta">
+                <span class="slot-id" id="dishSlotLabel">mon-pho</span>
+                <span class="slot-ratio">1:1 · Ảnh món ăn</span>
+              </div>
+            </div>
+            <div class="seal-badge">Vị<br>quê!</div>
+          </div>
+          <div class="dish-thumbs" id="dishThumbs" role="tablist" aria-label="Chọn món ăn"></div>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 06: NHỊP SỐNG + COUNTER -->
+    <section class="scene bg-lacquer" data-scene="5" data-label="06. Hơn 100 triệu nhịp sống">
+      <div class="fullbleed-bg">
+        <div class="img-slot" data-slot="pho-den-long">
+          <img src="" alt="Phố đèn lồng Việt Nam">
+          <div class="slot-meta">
+            <span class="slot-id">pho-den-long</span>
+            <span class="slot-ratio">16:9 · Ảnh phố đêm</span>
+          </div>
+        </div>
+      </div>
+      <div class="fullbleed-scrim"></div>
+      <div class="s6-content">
+        <h2 class="counter-headline">
+          Hơn <span id="popCounter">0</span> triệu<br><em>nhịp sống</em>
+        </h2>
+        <p class="scene-desc">
+          Phố hẹp mà ấm, xe máy nối đuôi nhau, đèn lồng sáng đến khuya.
+          Mỗi con ngõ là một nhịp tim đang đập.
+        </p>
+      </div>
+    </section>
+
+    <!-- CẢNH 07 (+ CẢNH 08 & 09 MODAL): ĐI ĐỂ NHỚ -->
+    <section class="scene bg-lacquer" data-scene="6" data-label="07. Đi để nhớ">
+      <div class="s7-layout">
+        <div>
+          <h2 class="scene-title">Đi để<br><em>nhớ</em></h2>
+          <p class="scene-desc">
+            Phố cổ Hội An, Vịnh Hạ Long, ruộng bậc thang Sa Pa: ba điểm đến, ba cách yêu đất nước này.
+          </p>
+          <div class="interactive-hint">
+            <span>✦</span>
+            <span>Nhấn vào từng ảnh treo trên dây để xem chi tiết</span>
+          </div>
+        </div>
+
+        <div class="string-stage">
+          <!-- Dây đèn đom đóm -->
+          <svg class="string-wire-svg" viewBox="0 0 800 110" preserveAspectRatio="none">
+            <path d="M0,18 Q400,82 800,18" fill="none" stroke="rgba(230,194,122,0.45)" stroke-width="1.5"/>
+            <g fill="#FFE8A3">
+              <circle cx="95" cy="36" r="4.5" opacity="0.95"/>
+              <circle cx="215" cy="48" r="4" opacity="0.85"/>
+              <circle cx="345" cy="52" r="5" opacity="0.95"/>
+              <circle cx="475" cy="51" r="4" opacity="0.85"/>
+              <circle cx="605" cy="44" r="4.5" opacity="0.95"/>
+              <circle cx="715" cy="31" r="4" opacity="0.8"/>
+            </g>
+          </svg>
+
+          <div class="hanging-grid">
+            <div class="polaroid hang-card" data-dest-idx="0" role="button" tabindex="0" aria-label="Xem chi tiết Phố cổ Hội An">
+              <div class="hang-pin"></div>
+              <div class="img-slot" data-slot="hoi-an">
+                <img src="" alt="Phố cổ Hội An">
+                <div class="slot-meta">
+                  <span class="slot-id">hoi-an</span>
+                  <span class="slot-ratio">4:3</span>
+                </div>
+              </div>
+              <div class="polaroid-caption">Phố cổ Hội An</div>
+            </div>
+
+            <div class="polaroid hang-card" data-dest-idx="1" role="button" tabindex="0" aria-label="Xem chi tiết Vịnh Hạ Long">
+              <div class="hang-pin"></div>
+              <div class="img-slot" data-slot="ha-long">
+                <img src="" alt="Vịnh Hạ Long">
+                <div class="slot-meta">
+                  <span class="slot-id">ha-long</span>
+                  <span class="slot-ratio">4:3</span>
+                </div>
+              </div>
+              <div class="polaroid-caption">Vịnh Hạ Long</div>
+            </div>
+
+            <div class="polaroid hang-card" data-dest-idx="2" role="button" tabindex="0" aria-label="Xem chi tiết Ruộng bậc thang Sa Pa">
+              <div class="hang-pin"></div>
+              <div class="img-slot" data-slot="sa-pa">
+                <img src="" alt="Ruộng bậc thang Sa Pa">
+                <div class="slot-meta">
+                  <span class="slot-id">sa-pa</span>
+                  <span class="slot-ratio">4:3</span>
+                </div>
+              </div>
+              <div class="polaroid-caption">Ruộng bậc thang Sa Pa</div>
+            </div>
+          </div>
+
+          <!-- Đường bay nét đứt + máy bay giấy -->
+          <svg class="flight-path-svg" viewBox="0 0 800 80" preserveAspectRatio="none">
+            <path id="flightTrail" d="M20,58 Q260,12 480,46 T710,30" fill="none" stroke="rgba(246,234,211,0.38)" stroke-width="1.6" stroke-dasharray="6 7"/>
+            <use id="paperPlaneIcon" href="#sym-paper-plane" x="692" y="4" width="44" height="44"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- CẢNH 10 (INDEX 9): CẦU VÀNG -->
+    <section class="scene bg-lacquer" data-scene="9" data-label="10. Cầu Vàng">
+      <div class="fullbleed-bg s10-bg">
+        <div class="img-slot" data-slot="cau-vang">
+          <img src="" alt="Cầu Vàng Đà Nẵng">
+          <div class="slot-meta">
+            <span class="slot-id">cau-vang</span>
+            <span class="slot-ratio">16:9 · Toàn màn hình</span>
+          </div>
+        </div>
+      </div>
+      <div class="s10-scrim"></div>
+      <div class="s10-content">
+        <h2 class="scene-title">Cầu<br><em>Vàng</em></h2>
+        <p class="scene-desc">
+          Hai bàn tay đá khổng lồ nâng đôi cầu vàng giữa lưng chừng núi Bà Nà.
+          Sương trôi qua, con đường như bồng bềnh trên mây.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Bà Nà</span>
+          <span class="pill">Đà Nẵng</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CẢNH 11 (INDEX 10): HẸN GẶP LẠI (VẼ NÉT SVG) -->
+    <section class="scene bg-crimson" data-scene="10" data-label="11. Hẹn gặp lại">
+      <div class="s1-clouds">
+        <svg class="cloud-layer cloud-1" style="top:18%; left:2%; width:260px;"><use href="#sym-cloud-hue"/></svg>
+        <svg class="cloud-layer cloud-2" style="top:22%; right:3%; width:280px;"><use href="#sym-cloud-hue"/></svg>
+      </div>
+      <div class="s11-inner">
+        <h2 class="scene-title">Hẹn <em>gặp lại</em></h2>
+        <p class="scene-desc" style="margin: 0 auto;">
+          Hẹn một mùa lúa chín, một đêm đèn lồng, một ly cà phê chưa kịp nguội.
+          Việt Nam vẫn ở đây, đợi bạn quay lại.
+        </p>
+        <div class="pavilion-box">
+          <svg viewBox="0 0 460 240" aria-label="Nét vẽ mái đình truyền thống">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="pavilion-stroke" d="M135,88 Q185,68 230,34 Q275,68 325,88 Q230,78 135,88 Z"/>
+              <path class="pavilion-stroke" d="M122,84 Q130,90 138,88"/>
+              <path class="pavilion-stroke" d="M338,84 Q330,90 322,88"/>
+              <path class="pavilion-stroke" d="M72,142 Q150,118 230,94 Q310,118 388,142 Q230,130 72,142 Z"/>
+              <path class="pavilion-stroke" d="M56,136 Q66,144 76,142"/>
+              <path class="pavilion-stroke" d="M404,136 Q394,144 384,142"/>
+              <path class="pavilion-stroke" d="M126,140 L126,204"/>
+              <path class="pavilion-stroke" d="M180,136 L180,204"/>
+              <path class="pavilion-stroke" d="M280,136 L280,204"/>
+              <path class="pavilion-stroke" d="M334,140 L334,204"/>
+              <path class="pavilion-stroke" d="M204,204 L204,164 Q230,148 256,164 L256,204"/>
+              <path class="pavilion-stroke" d="M84,204 L376,204"/>
+              <path class="pavilion-stroke" d="M62,216 L398,216"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 12 (INDEX 11): CẢM ƠN BẠN (COLLAGE) -->
+    <section class="scene bg-crimson" data-scene="11" data-label="12. Cảm ơn bạn">
+      <div class="s12-stage">
+        <div class="polaroid collage-item col-1">
+          <div class="img-slot" data-slot="dai-noi-hue"><img src="" alt="Đại Nội Huế"><div class="slot-meta"><span class="slot-id">dai-noi-hue</span></div></div>
+          <div class="polaroid-caption">Đại Nội Huế</div>
+        </div>
+        <div class="polaroid collage-item col-2">
+          <div class="img-slot" data-slot="le-hoi"><img src="" alt="Hội làng"><div class="slot-meta"><span class="slot-id">le-hoi</span></div></div>
+          <div class="polaroid-caption">Hội làng đầu xuân</div>
+        </div>
+        <div class="polaroid collage-item col-3">
+          <div class="img-slot" data-slot="hoi-an"><img src="" alt="Phố cổ Hội An"><div class="slot-meta"><span class="slot-id">hoi-an</span></div></div>
+          <div class="polaroid-caption">Phố cổ Hội An</div>
+        </div>
+        <div class="polaroid collage-item col-4">
+          <div class="img-slot" data-slot="cua-go-cham-khac"><img src="" alt="Cửa gỗ chạm khắc"><div class="slot-meta"><span class="slot-id">cua-go-cham-khac</span></div></div>
+          <div class="polaroid-caption">Cửa gỗ chạm khắc</div>
+        </div>
+        <div class="polaroid collage-item col-5">
+          <div class="img-slot" data-slot="sa-pa"><img src="" alt="Ruộng bậc thang Sa Pa"><div class="slot-meta"><span class="slot-id">sa-pa</span></div></div>
+          <div class="polaroid-caption">Ruộng bậc thang Sa Pa</div>
+        </div>
+        <div class="polaroid collage-item col-6">
+          <div class="img-slot" data-slot="ha-long"><img src="" alt="Vịnh Hạ Long"><div class="slot-meta"><span class="slot-id">ha-long</span></div></div>
+          <div class="polaroid-caption">Vịnh Hạ Long</div>
+        </div>
+
+        <div class="s12-center">
+          <h2 class="scene-title">Cảm ơn <em>bạn</em></h2>
+          <p class="scene-desc" style="margin: 0 auto;">
+            Cảm ơn bạn đã đi cùng qua những mùa, những phố và những món ngon.
+          </p>
+        </div>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+    <!-- CẢNH 13 (INDEX 12): KẾT -->
+    <section class="scene bg-crimson" data-scene="12" data-label="13. Việt Nam – Hẹn gặp lại">
+      <div class="seal-side seal-left">Phúc</div>
+      <div class="seal-side seal-right">Lộc</div>
+      <div class="s13-inner">
+        <div class="flag-stage">
+          <svg width="100%" height="100%" aria-label="Quốc kỳ Việt Nam"><use href="#sym-vn-flag"/></svg>
+        </div>
+        <h2 class="scene-title" style="margin-bottom:4px;">Việt Nam –<br><em>Hẹn gặp lại</em></h2>
+        <button type="button" class="restart-btn" id="restartBtn">Xem lại từ đầu</button>
+      </div>
+      <svg class="wave-bottom"><use href="#sym-wave-border"/></svg>
+    </section>
+
+  </main>
+
+  <!-- ===== ĐIỀU HƯỚNG CỐ ĐỊNH ===== -->
+  <div class="scene-counter" id="sceneCounter">01 / 13</div>
+  <nav class="dot-nav" id="dotNav" aria-label="Điều hướng 13 cảnh"></nav>
+
+  <!-- ===== LIGHTBOX CẢNH 03 ===== -->
+  <div class="overlay-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button type="button" class="modal-close-btn" id="lightboxClose" aria-label="Đóng Lightbox">&times;</button>
+    <div class="lightbox-card">
+      <div class="img-slot" id="lightboxSlot">
+        <img src="" alt="">
+        <div class="slot-meta">
+          <span class="slot-id" id="lightboxSlotId">le-hoi</span>
+          <span class="slot-ratio">Chế độ xem Lightbox</span>
+        </div>
+      </div>
+      <div class="polaroid-caption" id="lightboxCaption" style="font-size:1rem; bottom:12px;">Hội làng đầu xuân</div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL CHI TIẾT ĐIỂM ĐẾN (CẢNH 08 & 09) ===== -->
+  <div class="overlay-modal" id="destModal" role="dialog" aria-modal="true" aria-label="Chi tiết điểm đến">
+    <button type="button" class="modal-close-btn" id="destClose" aria-label="Đóng chi tiết">&times;</button>
+    <div class="dest-card">
+      <div class="polaroid">
+        <div class="img-slot" id="destSlot">
+          <img src="" alt="">
+          <div class="slot-meta">
+            <span class="slot-id" id="destSlotId">hoi-an</span>
+            <span class="slot-ratio">4:3 · Điểm đến</span>
+          </div>
+        </div>
+        <div class="polaroid-caption" id="destPhotoCaption">Phố cổ Hội An</div>
+      </div>
+
+      <div>
+        <div class="dest-region" id="destRegion">Quảng Nam · Miền Trung</div>
+        <h3 class="dest-title" id="destTitle">Phố cổ Hội An</h3>
+        <p class="scene-desc" id="destDesc" style="font-size:0.95rem;"></p>
+        <div class="pill-row" id="destTags" style="margin-top:14px;"></div>
+        <div class="dest-fact-box">
+          <strong>Bạn có biết?</strong>
+          <span id="destFact"></span>
+        </div>
+        <div class="dest-nav-row">
+          <button type="button" class="circle-btn" id="destPrev" aria-label="Điểm đến trước">&#8592;</button>
+          <span class="dest-step-label" id="destStepLabel">01 / 03</span>
+          <button type="button" class="circle-btn" id="destNext" aria-label="Điểm đến tiếp theo">&#8594;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================
+      // DỮ LIỆU ẢNH (Sẵn sàng nhúng Base64 WebP ở Bước 3)
+      // Chỉ cần điền chuỗi data:image/webp;base64,... vào đây
+      // =====================================================
+      const IMAGE_ASSETS = {
+        'dai-noi-hue': 'https://vietnamdiscovery.com/wp-content/uploads/2021/02/Ngo-Mon-gate.jpg',
+        'cua-go-cham-khac': 'https://images.pexels.com/photos/30564716/pexels-photo-30564716.jpeg?cs=srgb&dl=pexels-karolina-2031292-30564716.jpg&fm=jpg',
+        'le-hoi': 'https://images.vietnam.travel/2022-01/H%E1%BB%99i%20Lim%20B%E1%BA%AFc%20Ninh_resize.jpg',
+        'ao-dai': 'https://images.pexels.com/photos/29550830/pexels-photo-29550830/free-photo-of-traditional-vietnamese-woman-in-white-ao-dai.jpeg',
+        'cho-que': 'https://images.pexels.com/photos/35294293/pexels-photo-35294293/free-photo-of-vibrant-hill-tribe-market-scene-in-vietnam.jpeg',
+        'nguoi-cat-nen.png': 'https://images.pexels.com/photos/17701760/pexels-photo-17701760/free-photo-of-smiling-woman-in-hat.jpeg',
+        'mon-pho': 'https://images.pexels.com/photos/2133989/pexels-photo-2133989.jpeg',
+        'mon-bun-cha': 'https://images.unsplash.com/photo-1742893368398-128bded9c656?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+        'mon-banh-mi': 'https://images.pexels.com/photos/40915795/pexels-photo-40915795.jpeg?cs=srgb&dl=pexels-henny-wiyanti-2157442242-40915795.jpg&fm=jpg',
+        'mon-com-tam': 'https://s3-hcmc02.higiocloud.vn/chinsu/com_tam_4418e36922.jpg',
+        'mon-goi-cuon': 'https://images.pexels.com/photos/6646031/pexels-photo-6646031.jpeg?cs=tinysrgb&dpr=1&w=500',
+        'mon-ca-phe-trung': 'https://images.pexels.com/photos/29807808/pexels-photo-29807808.jpeg?cs=srgb&dl=pexels-vo-van-ti-n-2037497312-29807808.jpg&fm=jpg',
+        'pho-den-long': 'https://images.pexels.com/photos/28146565/pexels-photo-28146565/free-photo-of-hoi-an-at-night.jpeg',
+        'hoi-an': 'https://images.pexels.com/photos/23857938/pexels-photo-23857938/free-photo-of-aerial-view-of-the-city-at-sunset.jpeg',
+        'ha-long': 'https://images.pexels.com/photos/30280835/pexels-photo-30280835.jpeg?cs=srgb&dl=pexels-federico-p-2148589320-30280835.jpg&fm=jpg',
+        'sa-pa': 'https://images.pexels.com/photos/31670385/pexels-photo-31670385/free-photo-of-stunning-rice-terraces-in-northern-vietnam.jpeg',
+        'cau-vang': 'https://images.pexels.com/photos/5037910/pexels-photo-5037910.jpeg'
+      };
+
+      const TOTAL_STEPS = 13;
+      const STEP_LABELS = [
+        '01. Vẻ đẹp Việt Nam',
+        '02. Nếp nhà mái cong',
+        '03. Hồn văn hóa Việt',
+        '04. Con người Việt Nam',
+        '05. Vị quê trên đĩa',
+        '06. Hơn 100 triệu nhịp sống',
+        '07. Đi để nhớ',
+        '08. Hội An & Hạ Long',
+        '09. Ruộng bậc thang Sa Pa',
+        '10. Cầu Vàng',
+        '11. Hẹn gặp lại',
+        '12. Cảm ơn bạn',
+        '13. Việt Nam – Hẹn gặp lại'
+      ];
+
+      const LIGHTBOX_ITEMS = [
+        { slot: 'le-hoi', caption: 'Hội làng đầu xuân' },
+        { slot: 'ao-dai', caption: 'Tà áo dài bên hiên nhà' }
+      ];
+
+      const DISHES = [
+        {
+          id: 'mon-pho',
+          short: 'Phở',
+          name: 'Phở',
+          desc: 'Nước dùng ninh xương suốt đêm, thơm hồi, quế và gừng nướng.'
+        },
+        {
+          id: 'mon-bun-cha',
+          short: 'Chả',
+          name: 'Bún chả',
+          desc: 'Chả nướng than hồng, nước chấm chua ngọt, bún rối trắng.'
+        },
+        {
+          id: 'mon-banh-mi',
+          short: 'Mì',
+          name: 'Bánh mì',
+          desc: 'Vỏ giòn, ruột xốp, pa-tê và rau thơm gói trọn trong một ổ nhỏ.'
+        },
+        {
+          id: 'mon-com-tam',
+          short: 'Cơm',
+          name: 'Cơm tấm',
+          desc: 'Hạt gạo vỡ dẻo thơm, sườn nướng mật ong và mỡ hành vàng.'
+        },
+        {
+          id: 'mon-goi-cuon',
+          short: 'Gỏi',
+          name: 'Gỏi cuốn',
+          desc: 'Tôm, bún, rau sống cuộn trong bánh tráng mỏng, chấm tương đậm.'
+        },
+        {
+          id: 'mon-ca-phe-trung',
+          short: 'Cà phê',
+          name: 'Cà phê trứng',
+          desc: 'Lớp kem trứng đánh bông béo mịn phủ trên ly cà phê phin đậm đà.'
+        }
+      ];
+
+      const DESTINATIONS = [
+        {
+          slot: 'hoi-an',
+          region: 'Quảng Nam · Miền Trung',
+          title: 'Phố cổ Hội An',
+          desc: 'Phố cổ nhuộm vàng, đèn lồng soi xuống sông Hoài mỗi đêm rằm. Đi bộ, ngồi quán nhỏ, nghe thời gian chậm lại.',
+          tags: ['Phố cổ', 'Đèn lồng', 'Sông Hoài'],
+          fact: 'Phố cổ Hội An được UNESCO ghi danh Di sản văn hóa thế giới năm 1999.'
+        },
+        {
+          slot: 'ha-long',
+          region: 'Quảng Ninh · Miền Bắc',
+          title: 'Vịnh Hạ Long',
+          desc: 'Hàng ngàn đảo đá vôi nhô lên giữa nước biếc. Chèo kayak lúc sớm, đợi bình minh tan sương trên vịnh.',
+          tags: ['Đảo đá vôi', 'Kayak', 'Hang động'],
+          fact: 'Vịnh Hạ Long được UNESCO công nhận Di sản thiên nhiên thế giới lần đầu năm 1994.'
+        },
+        {
+          slot: 'sa-pa',
+          region: 'Lào Cai · Tây Bắc',
+          title: 'Ruộng bậc thang Sa Pa',
+          desc: 'Ruộng bậc thang uốn quanh sườn núi, mùa lúa chín vàng như dải lụa. Sương sớm, bản làng và tiếng khèn.',
+          tags: ['Ruộng bậc thang', 'Bản làng', 'Fansipan'],
+          fact: 'Đỉnh Fansipan cao 3.143 m, được mệnh danh là nóc nhà Đông Dương.'
+        }
+      ];
+
+      // State
+      let currentStep = 0; // 0..12
+      let isTransitioning = false;
+      let activeDishIdx = 0;
+      let activeDestIdx = 0;
+      let isLightboxOpen = false;
+      let isDestModalOpen = false;
+      let counterTween = null;
+
+      // DOM refs
+      const sceneMap = new Map();
+      document.querySelectorAll('.scene').forEach((el) => {
+        sceneMap.set(Number(el.dataset.scene), el);
+      });
+      const sceneCounter = document.getElementById('sceneCounter');
+      const dotNav = document.getElementById('dotNav');
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxSlot = document.getElementById('lightboxSlot');
+      const lightboxSlotId = document.getElementById('lightboxSlotId');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const destModal = document.getElementById('destModal');
+
+      // Apply IMAGE_ASSETS to any slot element
+      function applySlotImage(slotEl, slotKey) {
+        const src = IMAGE_ASSETS[slotKey];
+        const img = slotEl.querySelector('img');
+        if (src && img) {
+          img.referrerPolicy = 'no-referrer';
+          img.onerror = () => {
+            slotEl.classList.remove('has-image');
+          };
+          img.src = src;
+          slotEl.classList.add('has-image');
+        } else {
+          if (img) img.removeAttribute('src');
+          slotEl.classList.remove('has-image');
+        }
+      }
+
+      function hydrateAllSlots() {
+        document.querySelectorAll('.img-slot[data-slot]').forEach((el) => {
+          applySlotImage(el, el.dataset.slot);
+        });
+      }
+
+      // Build 13 Dot Navigation buttons
+      const dotButtons = [];
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot-btn' + (i === 0 ? ' active' : '');
+        btn.setAttribute('data-label', STEP_LABELS[i]);
+        btn.setAttribute('aria-label', STEP_LABELS[i]);
+        btn.addEventListener('click', () => goToStep(i));
+        dotNav.appendChild(btn);
+        dotButtons.push(btn);
+      }
+
+      // Map 13 logical steps -> DOM scene element (Steps 7 & 8 share Scene 6 + Modal)
+      function getDomSceneIndex(step) {
+        if (step === 7 || step === 8) return 6;
+        return step;
+      }
+
+      function updateHUD(step) {
+        const num = String(step + 1).padStart(2, '0');
+        sceneCounter.textContent = `${num} / ${TOTAL_STEPS}`;
+        dotButtons.forEach((b, idx) => b.classList.toggle('active', idx === step));
+      }
+
+      function animateSceneEntrance(domIdx) {
+        const sceneEl = sceneMap.get(domIdx);
+        if (!sceneEl || typeof gsap === 'undefined') return;
+
+        if (domIdx === 0) {
+          gsap.fromTo(sceneEl.querySelector('.s1-reveal'),
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }
+          );
+          gsap.fromTo(sceneEl.querySelectorAll('.s1-anim'),
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.75, stagger: 0.12, ease: 'power2.out' }
+          );
+        } else if (domIdx === 1) {
+          gsap.fromTo(sceneEl.querySelector('.s2-text'),
+            { x: -36, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.75, ease: 'power3.out' }
+          );
+          gsap.fromTo(sceneEl.querySelector('.s2-frame-wrap'),
+            { y: -45, opacity: 0, rotation: 6 },
+            { y: 0, opacity: 1, rotation: 0, duration: 0.9, ease: 'back.out(1.4)' }
+          );
+        } else if (domIdx === 2) {
+          gsap.fromTo(sceneEl.querySelectorAll('.stack-card'),
+            { y: 36, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.75, stagger: 0.16, ease: 'power3.out' }
+          );
+          gsap.fromTo(sceneEl.querySelector('.s3-text'),
+            { x: 30, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.75, ease: 'power3.out' }
+          );
+        } else if (domIdx === 3) {
+          gsap.fromTo(sceneEl.querySelector('.s4-cutout-wrap'),
+            { y: 60, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }
+          );
+          gsap.fromTo(sceneEl.querySelector('.s4-text'),
+            { x: 36, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }
+          );
+        } else if (domIdx === 4) {
+          gsap.fromTo(sceneEl.querySelector('#dishRing'),
+            { scale: 0.85, rotation: -12, opacity: 0 },
+            { scale: 1, rotation: 0, opacity: 1, duration: 0.85, ease: 'back.out(1.3)' }
+          );
+        } else if (domIdx === 5) {
+          const counterEl = document.getElementById('popCounter');
+          const obj = { val: 0 };
+          if (counterTween) counterTween.kill();
+          counterTween = gsap.to(obj, {
+            val: 100,
+            duration: 1.5,
+            ease: 'power2.out',
+            onUpdate: () => {
+              counterEl.textContent = Math.round(obj.val);
+            }
+          });
+        } else if (domIdx === 6) {
+          gsap.fromTo(sceneEl.querySelectorAll('.hang-card'),
+            { y: -32, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, stagger: 0.14, ease: 'power2.out' }
+          );
+        } else if (domIdx === 9) {
+          gsap.fromTo(sceneEl.querySelector('.s10-bg'),
+            { scale: 1.1 },
+            { scale: 1, duration: 3.2, ease: 'power1.out' }
+          );
+          gsap.fromTo(sceneEl.querySelector('.s10-content'),
+            { y: 32, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }
+          );
+        } else if (domIdx === 10) {
+          const paths = sceneEl.querySelectorAll('.pavilion-stroke');
+          paths.forEach((p) => {
+            const len = p.getTotalLength();
+            p.style.strokeDasharray = len;
+            p.style.strokeDashoffset = len;
+          });
+          gsap.to(paths, {
+            strokeDashoffset: 0,
+            duration: 1.4,
+            stagger: 0.08,
+            ease: 'power2.inOut'
+          });
+        } else if (domIdx === 11) {
+          gsap.fromTo(sceneEl.querySelectorAll('.collage-item'),
+            { scale: 0.75, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.75, stagger: 0.08, ease: 'back.out(1.4)' }
+          );
+        } else if (domIdx === 12) {
+          gsap.fromTo(sceneEl.querySelector('.s13-inner'),
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }
+          );
+        }
+      }
+
+      function goToStep(targetStep) {
+        if (targetStep < 0 || targetStep >= TOTAL_STEPS) return;
+        if (isTransitioning && targetStep !== currentStep) return;
+
+        // Close lightbox if navigating away
+        if (isLightboxOpen) closeLightbox();
+
+        const prevDomIdx = getDomSceneIndex(currentStep);
+        const nextDomIdx = getDomSceneIndex(targetStep);
+        const prevSceneEl = sceneMap.get(prevDomIdx);
+        const nextSceneEl = sceneMap.get(nextDomIdx);
+
+        currentStep = targetStep;
+        updateHUD(currentStep);
+
+        // Handle Modal steps 08 (idx 7) and 09 (idx 8)
+        if (targetStep === 7) {
+          if (prevDomIdx !== 6) switchDomScene(prevSceneEl, nextSceneEl, 6);
+          openDestModal(0, false);
+          return;
+        }
+        if (targetStep === 8) {
+          if (prevDomIdx !== 6) switchDomScene(prevSceneEl, nextSceneEl, 6);
+          openDestModal(2, false);
+          return;
+        }
+
+        // Leaving modal steps
+        if (isDestModalOpen) {
+          destModal.classList.remove('open');
+          isDestModalOpen = false;
+        }
+
+        if (prevDomIdx !== nextDomIdx) {
+          switchDomScene(prevSceneEl, nextSceneEl, nextDomIdx);
+        }
+      }
+
+      function switchDomScene(prevEl, nextEl, nextDomIdx) {
+        isTransitioning = true;
+        if (prevEl) {
+          prevEl.classList.remove('active');
+          gsap.to(prevEl, { opacity: 0, duration: 0.45, ease: 'power2.inOut' });
+        }
+        if (nextEl) {
+          nextEl.classList.add('active');
+          gsap.fromTo(nextEl,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.55,
+              ease: 'power2.out',
+              onComplete: () => { isTransitioning = false; }
+            }
+          );
+          animateSceneEntrance(nextDomIdx);
+        } else {
+          isTransitioning = false;
+        }
+      }
+
+      // ===== LIGHTBOX (SCENE 03) =====
+      function openLightbox(idx) {
+        const item = LIGHTBOX_ITEMS[idx];
+        if (!item) return;
+        lightboxSlotId.textContent = item.slot;
+        lightboxCaption.textContent = item.caption;
+        applySlotImage(lightboxSlot, item.slot);
+        lightboxModal.classList.add('open');
+        isLightboxOpen = true;
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.remove('open');
+        isLightboxOpen = false;
+      }
+
+      document.querySelectorAll('.stack-card').forEach((card) => {
+        const handler = () => openLightbox(Number(card.dataset.lightboxIdx));
+        card.addEventListener('click', handler);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handler();
+          }
+        });
+      });
+
+      document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      // ===== CUISINE CAROUSEL (SCENE 05) =====
+      const dishThumbsEl = document.getElementById('dishThumbs');
+      const dishNameEl = document.getElementById('dishName');
+      const dishDescEl = document.getElementById('dishDesc');
+      const dishMainSlot = document.getElementById('dishMainSlot');
+      const dishSlotLabel = document.getElementById('dishSlotLabel');
+      const dishRing = document.getElementById('dishRing');
+
+      DISHES.forEach((dish, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dish-thumb' + (idx === 0 ? ' active' : '');
+        btn.setAttribute('aria-label', dish.name);
+        btn.setAttribute('title', dish.name);
+        const thumbUrl = IMAGE_ASSETS[dish.id];
+        if (thumbUrl) {
+          const im = document.createElement('img');
+          im.src = thumbUrl;
+          im.alt = dish.name;
+          im.referrerPolicy = 'no-referrer';
+          im.onerror = () => { im.remove(); btn.textContent = dish.short; };
+          btn.appendChild(im);
+        } else {
+          btn.textContent = dish.short;
+        }
+        btn.addEventListener('click', () => selectDish(idx));
+        dishThumbsEl.appendChild(btn);
+      });
+
+      function selectDish(idx) {
+        activeDishIdx = (idx + DISHES.length) % DISHES.length;
+        const dish = DISHES[activeDishIdx];
+
+        gsap.fromTo(dishRing,
+          { scale: 0.92, rotation: -8, opacity: 0.65 },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }
+        );
+        gsap.fromTo('#dishInfoBox',
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
+        );
+
+        dishNameEl.textContent = dish.name;
+        dishDescEl.textContent = dish.desc;
+        dishSlotLabel.textContent = dish.id;
+        dishMainSlot.dataset.slot = dish.id;
+        applySlotImage(dishMainSlot, dish.id);
+
+        dishThumbsEl.querySelectorAll('.dish-thumb').forEach((b, i) => {
+          b.classList.toggle('active', i === activeDishIdx);
+        });
+      }
+
+      document.getElementById('dishPrev').addEventListener('click', () => selectDish(activeDishIdx - 1));
+      document.getElementById('dishNext').addEventListener('click', () => selectDish(activeDishIdx + 1));
+
+      // ===== DESTINATION MODAL (SCENES 07, 08, 09) =====
+      const destSlot = document.getElementById('destSlot');
+      const destSlotId = document.getElementById('destSlotId');
+      const destPhotoCaption = document.getElementById('destPhotoCaption');
+      const destRegion = document.getElementById('destRegion');
+      const destTitle = document.getElementById('destTitle');
+      const destDesc = document.getElementById('destDesc');
+      const destTags = document.getElementById('destTags');
+      const destFact = document.getElementById('destFact');
+      const destStepLabel = document.getElementById('destStepLabel');
+
+      function renderDestination(idx) {
+        activeDestIdx = (idx + DESTINATIONS.length) % DESTINATIONS.length;
+        const d = DESTINATIONS[activeDestIdx];
+
+        destSlotId.textContent = d.slot;
+        destPhotoCaption.textContent = d.title;
+        destRegion.textContent = d.region;
+        destTitle.textContent = d.title;
+        destDesc.textContent = d.desc;
+        destFact.textContent = d.fact;
+        destStepLabel.textContent = `0${activeDestIdx + 1} / 0${DESTINATIONS.length}`;
+        applySlotImage(destSlot, d.slot);
+
+        destTags.innerHTML = '';
+        d.tags.forEach((t) => {
+          const span = document.createElement('span');
+          span.className = 'pill';
+          span.textContent = t;
+          destTags.appendChild(span);
+        });
+
+        // Sync global counter & dots: Hội An/Hạ Long -> 08/13, Sa Pa -> 09/13
+        const mappedStep = activeDestIdx === 2 ? 8 : 7;
+        currentStep = mappedStep;
+        updateHUD(currentStep);
+      }
+
+      function openDestModal(idx, syncStep = true) {
+        renderDestination(idx);
+        destModal.classList.add('open');
+        isDestModalOpen = true;
+        if (!syncStep) updateHUD(currentStep);
+      }
+
+      function closeDestModal() {
+        destModal.classList.remove('open');
+        isDestModalOpen = false;
+        currentStep = 6;
+        updateHUD(currentStep);
+      }
+
+      document.querySelectorAll('.hang-card').forEach((card) => {
+        const handler = () => openDestModal(Number(card.dataset.destIdx));
+        card.addEventListener('click', handler);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handler();
+          }
+        });
+      });
+
+      document.getElementById('destPrev').addEventListener('click', () => renderDestination(activeDestIdx - 1));
+      document.getElementById('destNext').addEventListener('click', () => renderDestination(activeDestIdx + 1));
+      document.getElementById('destClose').addEventListener('click', closeDestModal);
+      destModal.addEventListener('click', (e) => {
+        if (e.target === destModal) closeDestModal();
+      });
+
+      // ===== RESTART BUTTON (SCENE 13) =====
+      document.getElementById('restartBtn').addEventListener('click', () => goToStep(0));
+
+      // ===== MOUSE PARALLAX (SCENES 01 & 04) =====
+      window.addEventListener('mousemove', (e) => {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+        if (currentStep === 0) {
+          document.querySelectorAll('.scene[data-scene="0"] .cloud-layer').forEach((c) => {
+            const depth = Number(c.dataset.depth) || 15;
+            gsap.to(c, { x: nx * depth, y: ny * (depth * 0.5), duration: 0.9, ease: 'power2.out' });
+          });
+        } else if (currentStep === 3) {
+          gsap.to('[data-parallax-bg]', { x: -nx * 14, y: -ny * 10, duration: 0.9, ease: 'power2.out' });
+          gsap.to('[data-parallax-fg]', { x: nx * 24, y: ny * 12, duration: 0.8, ease: 'power2.out' });
+        }
+      });
+
+      // ===== WHEEL, TOUCH & KEYBOARD NAVIGATION =====
+      let wheelLock = false;
+      window.addEventListener('wheel', (e) => {
+        if (isLightboxOpen) return;
+        if (wheelLock || Math.abs(e.deltaY) < 18) return;
+        wheelLock = true;
+        setTimeout(() => { wheelLock = false; }, 650);
+
+        if (e.deltaY > 0) {
+          goToStep(currentStep + 1);
+        } else {
+          goToStep(currentStep - 1);
+        }
+      }, { passive: true });
+
+      let touchStartY = 0;
+      window.addEventListener('touchstart', (e) => {
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (isLightboxOpen) return;
+        const diff = touchStartY - e.changedTouches[0].clientY;
+        if (Math.abs(diff) < 42) return;
+        if (diff > 0) goToStep(currentStep + 1);
+        else goToStep(currentStep - 1);
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (isLightboxOpen) closeLightbox();
+          else if (isDestModalOpen) closeDestModal();
+          return;
+        }
+        if (isLightboxOpen) return;
+
+        if (isDestModalOpen) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); renderDestination(activeDestIdx + 1); return; }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); renderDestination(activeDestIdx - 1); return; }
+        }
+
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goToStep(currentStep + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToStep(currentStep - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToStep(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToStep(TOTAL_STEPS - 1);
+        }
+      });
+
+      // Init
+      hydrateAllSlots();
+      animateSceneEntrance(0);
+    })();
+  </script>
+</body>
+</html>
