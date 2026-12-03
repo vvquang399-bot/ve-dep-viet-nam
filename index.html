@@ -759,10 +759,10 @@
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 1180px;
+      max-width: 1220px;
       display: grid;
-      grid-template-columns: 0.72fr 1.28fr;
-      gap: 32px;
+      grid-template-columns: 0.62fr 1.38fr;
+      gap: 28px;
       align-items: center;
     }
 
@@ -793,11 +793,16 @@
 
     .hanging-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: clamp(14px, 2vw, 26px);
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(10px, 1.5vw, 18px);
       position: relative;
       z-index: 5;
       margin-top: 12px;
+    }
+
+    .hang-card:nth-child(4) {
+      margin-top: 18px;
+      animation-delay: -2.4s;
     }
 
     .hang-card {
@@ -997,6 +1002,81 @@
       color: var(--red-deep);
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== GOLD PARTICLES CANVAS (SCENES 01 & 13) ===== */
+    #goldParticles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0.85;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ===== PRESENTER NOTES BAR (TOGGLE WITH KEY 'P') ===== */
+    .presenter-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 75;
+      width: min(680px, 84vw);
+      background: rgba(18, 10, 7, 0.92);
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: var(--cream);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .presenter-bar.visible {
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .presenter-bar strong {
+      color: var(--gold-light);
+      margin-right: 6px;
+    }
+
+    /* ===== CORNER PREV/NEXT ARROWS ===== */
+    .nav-arrows {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 194, 122, 0.38);
+      background: rgba(26, 14, 10, 0.48);
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      transition: all 0.22s ease;
+    }
+
+    .nav-arrow-btn:hover {
+      background: var(--gold);
+      color: var(--red-deep);
+      transform: scale(1.08);
     }
 
     /* ===== GLOBAL NAVIGATION HUD ===== */
@@ -1263,6 +1343,9 @@
       .polaroid-stack {
         height: 250px;
       }
+      .hanging-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
       .collage-item {
         width: 118px;
       }
@@ -1362,6 +1445,11 @@
   </svg>
 
   <div class="grain-overlay"></div>
+  <canvas id="goldParticles" aria-hidden="true"></canvas>
+  <div class="presenter-bar" id="presenterBar" aria-live="polite">
+    <strong>Gợi ý thuyết trình (Phím P để ẩn):</strong>
+    <span id="presenterNoteText"></span>
+  </div>
 
   <!-- ===== DECK TRÌNH CHIẾU 13 CẢNH ===== -->
   <main id="deck" tabindex="-1" style="outline:none;">
@@ -1581,7 +1669,7 @@
         <div>
           <h2 class="scene-title">Đi để<br><em>nhớ</em></h2>
           <p class="scene-desc">
-            Phố cổ Hội An, Vịnh Hạ Long, ruộng bậc thang Sa Pa: ba điểm đến, ba cách yêu đất nước này.
+            Hội An, Vịnh Hạ Long, Sa Pa và chợ nổi Cái Răng: bốn điểm đến, trọn vẹn ba miền đất nước.
           </p>
           <div class="interactive-hint">
             <span>✦</span>
@@ -1638,6 +1726,18 @@
                 </div>
               </div>
               <div class="polaroid-caption">Ruộng bậc thang Sa Pa</div>
+            </div>
+
+            <div class="polaroid hang-card" data-dest-idx="3" role="button" tabindex="0" aria-label="Xem chi tiết Chợ nổi Cái Răng">
+              <div class="hang-pin"></div>
+              <div class="img-slot" data-slot="cho-noi-cai-rang">
+                <img src="" alt="Chợ nổi Cái Răng Cần Thơ">
+                <div class="slot-meta">
+                  <span class="slot-id">cho-noi-cai-rang</span>
+                  <span class="slot-ratio">4:3</span>
+                </div>
+              </div>
+              <div class="polaroid-caption">Chợ nổi Cái Răng</div>
             </div>
           </div>
 
@@ -1771,6 +1871,10 @@
   </button>
   <div class="scene-counter" id="sceneCounter">01 / 13</div>
   <nav class="dot-nav" id="dotNav" aria-label="Điều hướng 13 cảnh"></nav>
+  <div class="nav-arrows" aria-label="Chuyển cảnh nhanh">
+    <button type="button" class="nav-arrow-btn" id="navPrevBtn" title="Cảnh trước" aria-label="Cảnh trước">&#8593;</button>
+    <button type="button" class="nav-arrow-btn" id="navNextBtn" title="Cảnh tiếp theo" aria-label="Cảnh tiếp theo">&#8595;</button>
+  </div>
 
   <!-- ===== LIGHTBOX CẢNH 03 ===== -->
   <div class="overlay-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
@@ -1845,6 +1949,7 @@
         'hoi-an': 'https://images.pexels.com/photos/23857938/pexels-photo-23857938/free-photo-of-aerial-view-of-the-city-at-sunset.jpeg',
         'ha-long': 'https://images.pexels.com/photos/30280835/pexels-photo-30280835.jpeg?cs=srgb&dl=pexels-federico-p-2148589320-30280835.jpg&fm=jpg',
         'sa-pa': 'https://images.pexels.com/photos/31670385/pexels-photo-31670385/free-photo-of-stunning-rice-terraces-in-northern-vietnam.jpeg',
+        'cho-noi-cai-rang': 'https://images.pexels.com/photos/2134829/pexels-photo-2134829.jpeg?cs=srgb&dl=pexels-quang-nguyen-vinh-222549-2134829.jpg&fm=jpg',
         'cau-vang': 'https://images.pexels.com/photos/5037910/pexels-photo-5037910.jpeg'
       };
 
@@ -1862,7 +1967,7 @@
         '06. Hơn 100 triệu nhịp sống',
         '07. Đi để nhớ',
         '08. Hội An & Hạ Long',
-        '09. Ruộng bậc thang Sa Pa',
+        '09. Sa Pa & Chợ nổi Cái Răng',
         '10. Cầu Vàng',
         '11. Hẹn gặp lại',
         '12. Cảm ơn bạn',
@@ -1937,7 +2042,31 @@
           desc: 'Ruộng bậc thang uốn quanh sườn núi, mùa lúa chín vàng như dải lụa. Sương sớm, bản làng và tiếng khèn.',
           tags: ['Ruộng bậc thang', 'Bản làng', 'Fansipan'],
           fact: 'Đỉnh Fansipan cao 3.143 m, được mệnh danh là nóc nhà Đông Dương.'
+        },
+        {
+          slot: 'cho-noi-cai-rang',
+          region: 'Cần Thơ · Miền Nam',
+          title: 'Chợ nổi Cái Răng',
+          desc: 'Bình minh trên sông Hậu rộn rã tiếng ghe xuồng, cây bẹo treo trái cây miền Tây và bát hủ tiếu nóng hổi ngay trên mặt nước.',
+          tags: ['Sông nước', 'Miền Tây', 'Cây bẹo'],
+          fact: 'Văn hóa chợ nổi Cái Răng được công nhận là Di sản văn hóa phi vật thể quốc gia năm 2016.'
         }
+      ];
+
+      const PRESENTER_NOTES = [
+        'Mở đầu (~15s): Chào BGK, giới thiệu chủ đề Vẻ đẹp Việt Nam. Di nhẹ chuột để thấy mây cung đình parallax.',
+        'Kiến trúc (~20s): Nhấn mạnh sự hài hòa giữa gỗ lim, ngói âm dương và khí hậu nhiệt đới Việt Nam.',
+        'Văn hóa (~25s): Bấm trực tiếp vào 1 ảnh Polaroid để phóng to Lightbox minh họa tính tương tác web.',
+        'Con người (~20s): Di chuột nhẹ để thể hiện chiều sâu 2 lớp giữa chân dung nụ cười Việt và chợ phiên vùng cao.',
+        'Ẩm thực (~30s): Bấm xoay qua 2-3 món tiêu biểu (Phở, Bánh mì, Cơm tấm) ngay trên đĩa tròn tương tác.',
+        'Nhịp sống (~15s): Dừng 1 giây cho số đếm chạy tới 100 triệu, nhấn mạnh sức trẻ năng động của đất nước.',
+        'Đi để nhớ (~20s): Giới thiệu hành trình dọc 3 miền Bắc – Trung – Nam trên dây đèn đom đóm.',
+        'Chi tiết Miền Trung & Bắc (~20s): Mở Modal Hội An / Hạ Long, chỉ vào thẻ Di sản UNESCO.',
+        'Chi tiết Tây Bắc & Miền Nam (~20s): Chuyển sang Sa Pa và Chợ nổi Cái Răng để khẳng định trọn vẹn 3 miền.',
+        'Cầu Vàng (~15s): Biểu tượng du lịch hiện đại Việt Nam vươn tầm quốc tế.',
+        'Hẹn gặp lại (~15s): Dừng nhẹ cho nét vẽ SVG mái đình hoàn thiện, hạ giọng trầm lắng tạo cảm xúc.',
+        'Cảm ơn (~15s): Tổng kết hành trình qua 6 khung hình kỷ niệm.',
+        'Kết bài (~15s): Chào cảm ơn BGK dưới lá cờ đỏ sao vàng; có thể bấm "Xem lại từ đầu" khi kết thúc Q&A.'
       ];
 
       // State
@@ -2011,10 +2140,16 @@
         return step;
       }
 
+      const presenterBar = document.getElementById('presenterBar');
+      const presenterNoteText = document.getElementById('presenterNoteText');
+
       function updateHUD(step) {
         const num = String(step + 1).padStart(2, '0');
         sceneCounter.textContent = `${num} / ${TOTAL_STEPS}`;
         dotButtons.forEach((b, idx) => b.classList.toggle('active', idx === step));
+        if (presenterNoteText) presenterNoteText.textContent = PRESENTER_NOTES[step] || '';
+        const canvasEl = document.getElementById('goldParticles');
+        if (canvasEl) canvasEl.style.opacity = (step === 0 || step === 12) ? '0.85' : '0';
       }
 
       function animateSceneEntrance(domIdx) {
@@ -2305,7 +2440,7 @@
         });
 
         // Sync global counter & dots: Hội An/Hạ Long -> 08/13, Sa Pa -> 09/13
-        const mappedStep = activeDestIdx === 2 ? 8 : 7;
+        const mappedStep = activeDestIdx >= 2 ? 8 : 7;
         currentStep = mappedStep;
         updateHUD(currentStep);
       }
@@ -2452,11 +2587,73 @@
         } else if (e.key === 'f' || e.key === 'F') {
           e.preventDefault();
           toggleFullscreen();
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          if (presenterBar) presenterBar.classList.toggle('visible');
         }
       }, true);
 
+      // Corner navigation arrows
+      document.getElementById('navPrevBtn').addEventListener('click', () => goToStep(currentStep - 1));
+      document.getElementById('navNextBtn').addEventListener('click', () => goToStep(currentStep + 1));
+
+      // Preload all 18 images silently for instant zero-flash stage transitions
+      function preloadAllImages() {
+        Object.values(IMAGE_ASSETS).forEach((url) => {
+          if (!url) return;
+          const img = new Image();
+          img.referrerPolicy = 'no-referrer';
+          img.src = url;
+        });
+      }
+
+      // Golden dust particles on Hero (Scene 01) & Finale (Scene 13)
+      function initGoldParticles() {
+        const canvas = document.getElementById('goldParticles');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0;
+        const particles = Array.from({ length: 34 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 1 + Math.random() * 2.2,
+          vy: 0.00018 + Math.random() * 0.00032,
+          vx: (Math.random() - 0.5) * 0.00016,
+          a: 0.25 + Math.random() * 0.55
+        }));
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function tick() {
+          if (currentStep === 0 || currentStep === 12) {
+            ctx.clearRect(0, 0, w, h);
+            particles.forEach((p) => {
+              p.y -= p.vy;
+              p.x += p.vx;
+              if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+              if (p.x < -0.02) p.x = 1.02;
+              if (p.x > 1.02) p.x = -0.02;
+              ctx.beginPath();
+              ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(248, 227, 180, ${p.a})`;
+              ctx.fill();
+            });
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
       // Init
       hydrateAllSlots();
+      preloadAllImages();
+      initGoldParticles();
+      updateHUD(0);
       animateSceneEntrance(0);
       const deckEl = document.getElementById('deck');
       if (deckEl) deckEl.focus({ preventScroll: true });
