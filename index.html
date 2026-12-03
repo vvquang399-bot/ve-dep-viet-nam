@@ -1004,6 +1004,196 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
+    /* ===== TOP GOLD PROGRESS BAR ===== */
+    .top-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(230, 194, 122, 0.14);
+      z-index: 95;
+      pointer-events: none;
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      width: 7.7%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), #FFF7DE);
+      box-shadow: 0 0 10px rgba(248, 227, 180, 0.8);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ===== DONG SON DRUM WATERMARK ===== */
+    .dong-son-bg {
+      position: absolute;
+      width: min(760px, 90vw);
+      height: min(760px, 90vw);
+      color: var(--gold-light);
+      opacity: 0.085;
+      pointer-events: none;
+      z-index: 1;
+      animation: drumSpin 90s linear infinite;
+    }
+
+    @keyframes drumSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== FOIL SHIMMER ON GOLD TITLE ===== */
+    .gold-gradient-text {
+      background-size: 220% 100%;
+      background-image: linear-gradient(110deg, #D2A34C 0%, #F8E3B4 22%, #FFFDF2 38%, #E6C27A 54%, #B5893D 75%, #F8E3B4 100%);
+      animation: foilShimmer 6.5s ease-in-out infinite;
+    }
+
+    @keyframes foilShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* ===== 3D TILT GLARE ON POLAROID ===== */
+    .polaroid {
+      transform-style: preserve-3d;
+    }
+
+    .polaroid::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 248, 226, 0.36) 0%, rgba(255, 248, 226, 0) 62%);
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+
+    .polaroid.tilting::after {
+      opacity: 1;
+    }
+
+    /* ===== CUSTOM GOLDEN CURSOR (DESKTOP ONLY) ===== */
+    .custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(248, 227, 180, 0.78);
+      background: rgba(230, 194, 122, 0.08);
+      pointer-events: none;
+      z-index: 120;
+      transform: translate(-50%, -50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red-deep);
+      transition: width 0.22s ease, height 0.22s ease, background 0.22s ease, border-color 0.22s ease, opacity 0.2s ease;
+    }
+
+    .custom-cursor.active-view {
+      width: 56px;
+      height: 56px;
+      background: rgba(248, 227, 180, 0.92);
+      border-color: #FFF7DE;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .custom-cursor.active-hover {
+      width: 34px;
+      height: 34px;
+      background: rgba(230, 194, 122, 0.22);
+      border-color: var(--gold-light);
+    }
+
+    @media (pointer: fine) {
+      .custom-cursor {
+        display: flex;
+      }
+    }
+
+    /* ===== BOKEH LANTERN GLOW (SCENE 06) ===== */
+    .bokeh-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .bokeh-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(18px);
+      opacity: 0.42;
+      animation: bokehFloat 11s ease-in-out infinite;
+    }
+
+    .bokeh-1 { width: 120px; height: 120px; left: 12%; top: 18%; background: radial-gradient(circle, #FFCC66, transparent 70%); animation-delay: 0s; }
+    .bokeh-2 { width: 160px; height: 160px; right: 14%; top: 24%; background: radial-gradient(circle, #FF8844, transparent 70%); animation-delay: -3s; }
+    .bokeh-3 { width: 96px; height: 96px; left: 56%; bottom: 22%; background: radial-gradient(circle, #FFE28A, transparent 70%); animation-delay: -6s; }
+    .bokeh-4 { width: 140px; height: 140px; right: 26%; bottom: 16%; background: radial-gradient(circle, #F5A623, transparent 70%); animation-delay: -8s; }
+
+    @keyframes bokehFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.36; }
+      50% { transform: translate(16px, -22px) scale(1.14); opacity: 0.58; }
+    }
+
+    /* ===== FALLING BLOSSOM PETALS (SCENE 11) ===== */
+    .petals-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -12%;
+      width: 12px;
+      height: 8px;
+      border-radius: 12px 2px 12px 2px;
+      background: linear-gradient(135deg, #FFDDE6, #F6C57A);
+      opacity: 0.72;
+      animation: petalFall linear infinite;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.78; }
+      85% { opacity: 0.65; }
+      100% { transform: translate3d(-90px, 115vh, 0) rotate(320deg); opacity: 0; }
+    }
+
+    /* ===== COORDINATES BADGE IN DESTINATION MODAL ===== */
+    .dest-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .dest-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: rgba(248, 227, 180, 0.85);
+      background: rgba(230, 194, 122, 0.12);
+      border: 1px solid rgba(230, 194, 122, 0.32);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
     /* ===== GOLD PARTICLES CANVAS (SCENES 01 & 13) ===== */
     #goldParticles {
       position: fixed;
@@ -1437,6 +1627,22 @@
         </g>
       </symbol>
 
+      <symbol id="sym-dong-son-drum" viewBox="0 0 400 400">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="200" cy="200" r="192"/>
+          <circle cx="200" cy="200" r="176" stroke-dasharray="4 6"/>
+          <circle cx="200" cy="200" r="152"/>
+          <circle cx="200" cy="200" r="120" stroke-dasharray="2 5"/>
+          <circle cx="200" cy="200" r="88"/>
+          <circle cx="200" cy="200" r="36"/>
+          <!-- 12-ray sun star -->
+          <polygon fill="currentColor" opacity="0.55" points="200,126 211,170 250,144 226,184 274,186 232,204 270,236 222,222 232,268 200,234 168,268 178,222 130,236 168,204 126,186 174,184 150,144 189,170"/>
+          <!-- Concentric geometric rays -->
+          <path d="M200,8 L200,48 M200,352 L200,392 M8,200 L48,200 M352,200 L392,200"/>
+          <path d="M64,64 L92,92 M308,308 L336,336 M336,64 L308,92 M92,308 L64,336"/>
+        </g>
+      </symbol>
+
       <symbol id="sym-vn-flag" viewBox="0 0 300 200">
         <rect width="300" height="200" rx="6" fill="#DA251D"/>
         <polygon fill="#FFCD00" points="150,42 164,86 210,86 173,113 187,157 150,130 113,157 127,113 90,86 136,86"/>
@@ -1444,6 +1650,8 @@
     </defs>
   </svg>
 
+  <div class="top-progress-track" aria-hidden="true"><div class="top-progress-fill" id="topProgressFill"></div></div>
+  <div class="custom-cursor" id="customCursor" aria-hidden="true"></div>
   <div class="grain-overlay"></div>
   <canvas id="goldParticles" aria-hidden="true"></canvas>
   <div class="presenter-bar" id="presenterBar" aria-live="polite">
@@ -1456,6 +1664,7 @@
 
     <!-- CẢNH 01: BÌA -->
     <section class="scene bg-crimson active" data-scene="0" data-label="01. Vẻ đẹp Việt Nam">
+      <svg class="dong-son-bg" aria-hidden="true"><use href="#sym-dong-son-drum"/></svg>
       <div class="s1-clouds">
         <svg class="cloud-layer cloud-1" data-depth="18"><use href="#sym-cloud-hue"/></svg>
         <svg class="cloud-layer cloud-2" data-depth="-22"><use href="#sym-cloud-hue"/></svg>
@@ -1652,6 +1861,12 @@
         </div>
       </div>
       <div class="fullbleed-scrim"></div>
+      <div class="bokeh-layer" aria-hidden="true">
+        <span class="bokeh-orb bokeh-1"></span>
+        <span class="bokeh-orb bokeh-2"></span>
+        <span class="bokeh-orb bokeh-3"></span>
+        <span class="bokeh-orb bokeh-4"></span>
+      </div>
       <div class="s6-content">
         <h2 class="counter-headline">
           Hơn <span id="popCounter">0</span> triệu<br><em>nhịp sống</em>
@@ -1781,6 +1996,16 @@
         <svg class="cloud-layer cloud-1" style="top:18%; left:2%; width:260px;"><use href="#sym-cloud-hue"/></svg>
         <svg class="cloud-layer cloud-2" style="top:22%; right:3%; width:280px;"><use href="#sym-cloud-hue"/></svg>
       </div>
+      <div class="petals-layer" aria-hidden="true">
+        <span class="petal" style="left:14%; animation-duration:9s; animation-delay:0s;"></span>
+        <span class="petal" style="left:28%; animation-duration:11s; animation-delay:-2s;"></span>
+        <span class="petal" style="left:45%; animation-duration:8.5s; animation-delay:-4s;"></span>
+        <span class="petal" style="left:62%; animation-duration:10.5s; animation-delay:-1s;"></span>
+        <span class="petal" style="left:78%; animation-duration:9.5s; animation-delay:-5s;"></span>
+        <span class="petal" style="left:88%; animation-duration:12s; animation-delay:-3s;"></span>
+        <span class="petal" style="left:36%; animation-duration:10s; animation-delay:-6.5s;"></span>
+        <span class="petal" style="left:70%; animation-duration:8.8s; animation-delay:-7.5s;"></span>
+      </div>
       <div class="s11-inner">
         <h2 class="scene-title">Hẹn <em>gặp lại</em></h2>
         <p class="scene-desc" style="margin: 0 auto;">
@@ -1850,6 +2075,7 @@
 
     <!-- CẢNH 13 (INDEX 12): KẾT -->
     <section class="scene bg-crimson" data-scene="12" data-label="13. Việt Nam – Hẹn gặp lại">
+      <svg class="dong-son-bg" aria-hidden="true"><use href="#sym-dong-son-drum"/></svg>
       <div class="seal-side seal-left">Phúc</div>
       <div class="seal-side seal-right">Lộc</div>
       <div class="s13-inner">
@@ -1907,7 +2133,10 @@
       </div>
 
       <div>
-        <div class="dest-region" id="destRegion">Quảng Nam · Miền Trung</div>
+        <div class="dest-meta-row">
+          <div class="dest-region" id="destRegion" style="margin-bottom:0;">Quảng Nam · Miền Trung</div>
+          <span class="dest-coords" id="destCoords">15°52'N · 108°19'E</span>
+        </div>
         <h3 class="dest-title" id="destTitle">Phố cổ Hội An</h3>
         <p class="scene-desc" id="destDesc" style="font-size:0.95rem;"></p>
         <div class="pill-row" id="destTags" style="margin-top:14px;"></div>
@@ -2022,6 +2251,7 @@
         {
           slot: 'hoi-an',
           region: 'Quảng Nam · Miền Trung',
+          coords: "15°52'N · 108°19'E",
           title: 'Phố cổ Hội An',
           desc: 'Phố cổ nhuộm vàng, đèn lồng soi xuống sông Hoài mỗi đêm rằm. Đi bộ, ngồi quán nhỏ, nghe thời gian chậm lại.',
           tags: ['Phố cổ', 'Đèn lồng', 'Sông Hoài'],
@@ -2030,6 +2260,7 @@
         {
           slot: 'ha-long',
           region: 'Quảng Ninh · Miền Bắc',
+          coords: "20°54'N · 107°12'E",
           title: 'Vịnh Hạ Long',
           desc: 'Hàng ngàn đảo đá vôi nhô lên giữa nước biếc. Chèo kayak lúc sớm, đợi bình minh tan sương trên vịnh.',
           tags: ['Đảo đá vôi', 'Kayak', 'Hang động'],
@@ -2038,6 +2269,7 @@
         {
           slot: 'sa-pa',
           region: 'Lào Cai · Tây Bắc',
+          coords: "22°20'N · 103°50'E",
           title: 'Ruộng bậc thang Sa Pa',
           desc: 'Ruộng bậc thang uốn quanh sườn núi, mùa lúa chín vàng như dải lụa. Sương sớm, bản làng và tiếng khèn.',
           tags: ['Ruộng bậc thang', 'Bản làng', 'Fansipan'],
@@ -2046,6 +2278,7 @@
         {
           slot: 'cho-noi-cai-rang',
           region: 'Cần Thơ · Miền Nam',
+          coords: "10°00'N · 105°44'E",
           title: 'Chợ nổi Cái Răng',
           desc: 'Bình minh trên sông Hậu rộn rã tiếng ghe xuồng, cây bẹo treo trái cây miền Tây và bát hủ tiếu nóng hổi ngay trên mặt nước.',
           tags: ['Sông nước', 'Miền Tây', 'Cây bẹo'],
@@ -2148,6 +2381,8 @@
         sceneCounter.textContent = `${num} / ${TOTAL_STEPS}`;
         dotButtons.forEach((b, idx) => b.classList.toggle('active', idx === step));
         if (presenterNoteText) presenterNoteText.textContent = PRESENTER_NOTES[step] || '';
+        const progressFill = document.getElementById('topProgressFill');
+        if (progressFill) progressFill.style.width = `${((step + 1) / TOTAL_STEPS) * 100}%`;
         const canvasEl = document.getElementById('goldParticles');
         if (canvasEl) canvasEl.style.opacity = (step === 0 || step === 12) ? '0.85' : '0';
       }
@@ -2283,25 +2518,32 @@
         }
 
         if (prevDomIdx !== nextDomIdx) {
-          switchDomScene(prevSceneEl, nextSceneEl, nextDomIdx);
+          switchDomScene(prevSceneEl, nextSceneEl, nextDomIdx, nextDomIdx >= prevDomIdx ? 1 : -1);
         }
       }
 
-      function switchDomScene(prevEl, nextEl, nextDomIdx) {
+      function switchDomScene(prevEl, nextEl, nextDomIdx, direction = 1) {
         isTransitioning = true;
-        if (prevEl) {
-          prevEl.classList.remove('active');
-          gsap.to(prevEl, { opacity: 0, duration: 0.45, ease: 'power2.inOut' });
-        }
+        const startClip = direction >= 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)';
         if (nextEl) {
+          nextEl.style.zIndex = '12';
           nextEl.classList.add('active');
           gsap.fromTo(nextEl,
-            { opacity: 0 },
+            { opacity: 0.85, clipPath: startClip },
             {
               opacity: 1,
-              duration: 0.55,
-              ease: 'power2.out',
-              onComplete: () => { isTransitioning = false; }
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.72,
+              ease: 'power3.inOut',
+              onComplete: () => {
+                nextEl.style.zIndex = '';
+                nextEl.style.clipPath = '';
+                if (prevEl && prevEl !== nextEl) {
+                  prevEl.classList.remove('active');
+                  prevEl.style.opacity = '0';
+                }
+                isTransitioning = false;
+              }
             }
           );
           animateSceneEntrance(nextDomIdx);
@@ -2384,9 +2626,10 @@
         activeDishIdx = (idx + DISHES.length) % DISHES.length;
         const dish = DISHES[activeDishIdx];
 
+        const dir = idx >= activeDishIdx ? 1 : -1;
         gsap.fromTo(dishRing,
-          { scale: 0.92, rotation: -8, opacity: 0.65 },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }
+          { x: dir * 48, y: 18, rotation: dir * 24, scale: 0.86, opacity: 0.35 },
+          { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.58, ease: 'back.out(1.25)' }
         );
         gsap.fromTo('#dishInfoBox',
           { y: 10, opacity: 0 },
@@ -2413,6 +2656,7 @@
       const destPhotoCaption = document.getElementById('destPhotoCaption');
       const destRegion = document.getElementById('destRegion');
       const destTitle = document.getElementById('destTitle');
+      const destCoords = document.getElementById('destCoords');
       const destDesc = document.getElementById('destDesc');
       const destTags = document.getElementById('destTags');
       const destFact = document.getElementById('destFact');
@@ -2425,6 +2669,7 @@
         destSlotId.textContent = d.slot;
         destPhotoCaption.textContent = d.title;
         destRegion.textContent = d.region;
+        if (destCoords) destCoords.textContent = d.coords || '';
         destTitle.textContent = d.title;
         destDesc.textContent = d.desc;
         destFact.textContent = d.fact;
@@ -2647,6 +2892,61 @@
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
+      }
+
+      // ===== 3D TILT + GLARE FOR POLAROIDS (DESKTOP) =====
+      if (window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.polaroid').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const rotY = (px - 0.5) * 14;
+            const rotX = (0.5 - py) * 12;
+            card.style.setProperty('--glare-x', `${px * 100}%`);
+            card.style.setProperty('--glare-y', `${py * 100}%`);
+            card.classList.add('tilting');
+            card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.03)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.classList.remove('tilting');
+            card.style.transform = '';
+          });
+        });
+
+        // ===== CUSTOM GOLDEN CURSOR =====
+        const cursorEl = document.getElementById('customCursor');
+        if (cursorEl) {
+          let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+          let tx = cx, ty = cy;
+          window.addEventListener('mousemove', (e) => {
+            tx = e.clientX;
+            ty = e.clientY;
+          });
+          (function moveCursor() {
+            cx += (tx - cx) * 0.22;
+            cy += (ty - cy) * 0.22;
+            cursorEl.style.left = `${cx}px`;
+            cursorEl.style.top = `${cy}px`;
+            requestAnimationFrame(moveCursor);
+          })();
+
+          document.querySelectorAll('.stack-card, .hang-card').forEach((el) => {
+            el.addEventListener('mouseenter', () => {
+              cursorEl.classList.add('active-view');
+              cursorEl.textContent = 'Xem';
+            });
+            el.addEventListener('mouseleave', () => {
+              cursorEl.classList.remove('active-view');
+              cursorEl.textContent = '';
+            });
+          });
+
+          document.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('mouseenter', () => cursorEl.classList.add('active-hover'));
+            btn.addEventListener('mouseleave', () => cursorEl.classList.remove('active-hover'));
+          });
+        }
       }
 
       // Init
